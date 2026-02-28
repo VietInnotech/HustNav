@@ -1,0 +1,47 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "r1",
+        "building_id": "b1",
+        "level": 1,
+        "room_code": "101",
+        "name_vi": "Phòng 101",
+        "name_en": "Room 101",
+        "room_type": "classroom",
+        "indoor": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "r2",
+        "building_id": "b1",
+        "level": 2,
+        "room_code": "201",
+        "name_vi": "Phòng 201",
+        "name_en": "Room 201",
+        "room_type": "classroom",
+        "indoor": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "r3",
+        "building_id": "b2",
+        "level": 1,
+        "room_code": "D301",
+        "name_vi": "Phòng D301",
+        "name_en": "Room D301",
+        "room_type": "lab",
+        "indoor": "yes"
+      }
+    }
+  ]
+}

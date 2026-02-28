@@ -10,12 +10,64 @@
 - `docs/`: product, architecture, and operations documentation
 - `scripts/`: data and tooling automation scripts
 
+## Key Backend Files
+```
+backend/
+  app/
+    db.py                 SQLAlchemy engine + psycopg3 session factory
+    main.py               FastAPI app factory
+    models/
+      base.py             DeclarativeBase + TimestampMixin
+      building.py
+      floor.py
+      room.py
+      facility.py
+      node.py             GraphType enum (OUTDOOR, ENTRANCE, HALLWAY, ROOM,
+                          VERTICAL_TRANSIT, KIOSK, PARKING)
+      edge.py
+      data_version.py
+  alembic/
+    env.py                DATABASE_URL override + psycopg3 dialect fix
+    versions/             Migration scripts
+  tests/
+    conftest.py           In-memory SQLite engine + small_campus fixture
+    test_models.py        ORM constraint tests
+    test_graph_generator.py   tile_to_lonlat / haversine unit tests
+    test_graph_validation.py  Connectivity, orphan, coverage, weight checks
+    test_routing_basic.py     Dijkstra routing on fixture graph
+    test_health.py            FastAPI health endpoint tests
+```
+
+## Key Scripts
+```
+scripts/
+  ingest_hustmap_seed.py  Parse raw baseline → DB (buildings, floors, rooms, parkings)
+  generate_nav_graph.py   Extract tile-based outdoor graph + indoor star topology
+  validate_graph.py       8-check structural validator (connectivity, orphans …)
+  build_dataset.py        Export versioned JSON bundle + manifest.json + checksum
+  fetch_hustmap_snapshot.py   Download fresh raw snapshot from hustmap
+  promote_hustmap_seed.py     Promote snapshot to canonical seed
+```
+
 ## Data Paths
 - Raw extracted map snapshots: `data/hustmap/raw/<tag>`
 - Latest snapshot pointer: `data/hustmap/raw/latest`
 - Promoted full-map seed baseline: `data/seed/hustmap_full_map`
-- Generated kiosk datasets: `data/datasets`
-- Floor-layer assets in generated datasets: `data/datasets/<version>/maps/floors/*`
+- Generated kiosk datasets: `data/datasets/<version>/`
+  - `manifest.json` — version, checksum, counts, created_at
+  - `entities/buildings.json`, `floors.json`, `rooms.json`, `facilities.json`
+  - `graph/nodes.json`, `edges.json`
+- Vector tile source for graph: `data/hustmap/raw/latest/map/tiles/map26maptiler/16/*/*
+
+## Infra Files
+```
+infra/
+  compose/
+    docker-compose.dev.yml    Dev PostgreSQL 16 on :5432
+    docker-compose.poc.yml    Full PoC stack (backend + DB + nginx)
+  nginx/nginx.conf            Reverse proxy / CORS / cache config
+  scripts/init-pg.sql         pg_trgm extension bootstrap
+```
 
 ## Environment Plan
 - Local/dev: `.venv` + local compose stack (current testing target)

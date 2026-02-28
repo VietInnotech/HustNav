@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [105.845, 21.005] },
+      "properties": {
+        "id": "e1",
+        "building_id": "b1",
+        "label": "Main entrance C1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [105.846, 21.006] },
+      "properties": {
+        "id": "e2",
+        "building_id": "b2",
+        "label": "Main entrance D3"
+      }
+    }
+  ]
+}

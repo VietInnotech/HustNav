@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/attribution.schema.json",
+  "title": "MapBundle v1 Attribution",
+  "description": "Attribution and licensing metadata for a map bundle. Required for publish gates.",
+  "type": "object",
+  "required": ["sources"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "license"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source name (e.g. 'hustmap.com')."
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "description": "License identifier (e.g. 'proprietary', 'CC-BY-4.0')."
+          },
+          "url": {
+            "type": ["string", "null"],
+            "description": "URL to attribution or license page."
+          },
+          "notes": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "overall_license": {
+      "type": ["string", "null"],
+      "description": "Overall bundle license if different from individual sources."
+    }
+  }
+}

@@ -5,15 +5,32 @@ description = "HustNav backend and data tooling"
 requires-python = ">=3.12"
 readme = "README.md"
 dependencies = [
-  "fastapi>=0.116.0",
-  "uvicorn[standard]>=0.35.0",
+  "fastapi",
+  "uvicorn[standard]",
+  "sqlalchemy",
+  "alembic",
+  "psycopg[binary]",
+  "geoalchemy2",
+  "scipy",
+  "mapbox-vector-tile",
+  "jsonschema",
+  "pmtiles",
 ]
 
 [dependency-groups]
 dev = [
-  "httpx>=0.28.0",
-  "pytest>=8.4.0",
+  "httpx",
+  "pytest",
+  "pytest-asyncio",
+  "osmnx",
+  "networkx",
+  "shapely",
+  "factory-boy",
 ]
 
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["."]

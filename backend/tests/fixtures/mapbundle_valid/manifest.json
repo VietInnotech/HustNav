@@ -1,0 +1,8 @@
+{
+  "bundle_version": "1",
+  "name": "Test Campus Bundle",
+  "description": "Minimal valid bundle for testing.",
+  "source_provider": "test",
+  "source_version": "1.0.0",
+  "created_at": "2026-02-28T12:00:00Z"
+}

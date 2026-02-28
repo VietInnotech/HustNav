@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/rooms.schema.json",
+  "title": "MapBundle v1 Rooms",
+  "description": "GeoJSON FeatureCollection of campus rooms.",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "type": "string", "const": "FeatureCollection" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "type": "string", "const": "Feature" },
+          "geometry": {
+            "type": ["object", "null"],
+            "properties": {
+              "type": { "type": "string", "enum": ["Point", "Polygon"] },
+              "coordinates": {}
+            }
+          },
+          "properties": {
+            "type": "object",
+            "required": ["id", "building_id", "level"],
+            "properties": {
+              "id": { "type": ["string", "integer"] },
+              "building_id": {
+                "type": ["string", "integer"],
+                "description": "Reference to parent building id."
+              },
+              "level": {
+                "type": "integer",
+                "description": "Floor level number (Simple Indoor Tagging)."
+              },
+              "room_code": { "type": ["string", "null"] },
+              "name_vi": { "type": ["string", "null"] },
+              "name_en": { "type": ["string", "null"] },
+              "ref": {
+                "type": ["string", "null"],
+                "description": "Simple Indoor Tagging ref."
+              },
+              "room_type": { "type": ["string", "null"] },
+              "capacity": { "type": ["integer", "null"], "minimum": 0 },
+              "display_name": { "type": ["string", "null"] },
+              "indoor": {
+                "type": ["string", "null"],
+                "description": "'yes' for indoor rooms."
+              },
+              "source_id": { "type": ["integer", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

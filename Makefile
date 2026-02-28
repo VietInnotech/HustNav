@@ -1,19 +1,43 @@
 PYTHON ?= .venv/bin/python
+DEV_COMPOSE := docker compose -f infra/compose/docker-compose.dev.yml -p hustnav-dev
 
-.PHONY: help setup backend-test backend-run web-install web-build web-test admin-install admin-build admin-test check
+.PHONY: help setup backend-test backend-run web-install web-build web-test admin-install admin-build admin-test check \
+        db-up db-down db-reset db-migrate db-downgrade seed-ingest graph-generate graph-validate dataset-build phase-a phase-a-test \
+        map-validate-source map-import-custom map-import-hustmap map-build map-package map-publish map-rollback
 
 help:
 	@echo "Targets:"
-	@echo "  setup        - create uv venv + install Python deps + install Bun deps"
-	@echo "  backend-test - run backend tests"
-	@echo "  backend-run  - run backend dev server"
-	@echo "  web-install  - install web-app deps with bun"
-	@echo "  web-build    - build web-app"
-	@echo "  web-test     - test web-app"
-	@echo "  admin-install- install admin-web deps with bun"
-	@echo "  admin-build  - build admin-web"
-	@echo "  admin-test   - test admin-web"
-	@echo "  check        - run all tests/build checks"
+	@echo "  setup           - create uv venv + install Python deps + install Bun deps"
+	@echo "  backend-test    - run backend tests"
+	@echo "  backend-run     - run backend dev server"
+	@echo "  web-install     - install web-app deps with bun"
+	@echo "  web-build       - build web-app"
+	@echo "  web-test        - test web-app"
+	@echo "  admin-install   - install admin-web deps with bun"
+	@echo "  admin-build     - build admin-web"
+	@echo "  admin-test      - test admin-web"
+	@echo "  check           - run all tests/build checks"
+	@echo ""
+	@echo "  db-up           - start dev PostgreSQL"
+	@echo "  db-down         - stop dev PostgreSQL"
+	@echo "  db-reset        - destroy and recreate dev DB"
+	@echo "  db-migrate      - run Alembic migrations"
+	@echo "  db-downgrade    - rollback last Alembic migration"
+	@echo "  seed-ingest     - ingest hustmap seed data into DB"
+	@echo "  graph-generate  - generate navigation graph"
+	@echo "  graph-validate  - validate graph integrity"
+	@echo "  dataset-build   - build kiosk dataset package"
+	@echo "  phase-a         - run full Phase A pipeline"
+	@echo "  phase-a-test    - run Phase A test suite"
+	@echo ""
+	@echo "  Map Pipeline (v2):"
+	@echo "  map-validate-source  - validate a MapBundle v1 directory (BUNDLE=path)"
+	@echo "  map-import-custom    - import custom MapBundle (BUNDLE=path)"
+	@echo "  map-import-hustmap   - import hustmap snapshot (SNAPSHOT=path-or-latest)"
+	@echo "  map-build            - full pipeline: import -> graph -> validate -> export (VERSION=tag)"
+	@echo "  map-package          - package map assets into PMTiles (VERSION=tag)"
+	@echo "  map-publish          - publish dataset version as current (VERSION=tag)"
+	@echo "  map-rollback         - rollback current to last-known-good"
 
 setup:
 	@if [ ! -d .venv ]; then uv venv .venv; fi
@@ -46,3 +70,90 @@ admin-test:
 	cd admin-web && bun run test
 
 check: backend-test web-test admin-test web-build admin-build
+
+# ---------- Database ----------
+db-up:
+	$(DEV_COMPOSE) up -d postgres
+	@echo "Waiting for PostgreSQL…"
+	@until $(DEV_COMPOSE) exec postgres pg_isready -U hustnav > /dev/null 2>&1; do sleep 1; done
+	@echo "PostgreSQL is ready."
+
+db-down:
+	$(DEV_COMPOSE) down
+
+db-reset:
+	$(DEV_COMPOSE) down -v
+	$(MAKE) db-up
+
+db-migrate:
+	PYTHONPATH=. uv run --python $(PYTHON) alembic -c backend/alembic.ini upgrade head
+
+db-downgrade:
+	PYTHONPATH=. uv run --python $(PYTHON) alembic -c backend/alembic.ini downgrade -1
+
+# ---------- Phase A Pipeline ----------
+seed-ingest:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/ingest_hustmap_seed.py
+
+graph-generate:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/generate_nav_graph.py
+
+graph-validate:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/validate_graph.py
+
+dataset-build:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/build_dataset.py --version $(VERSION) \
+		$(if $(SOURCE_PROVIDER),--source-provider $(SOURCE_PROVIDER),) \
+		$(if $(SOURCE_VERSION),--source-version $(SOURCE_VERSION),) \
+		$(if $(ARTIFACTS_FILE),--artifacts-file $(ARTIFACTS_FILE),)
+
+phase-a: db-migrate seed-ingest graph-generate graph-validate dataset-build
+	@echo "Phase A pipeline complete."
+
+phase-a-test:
+	PYTHONPATH=. uv run --python $(PYTHON) pytest backend/tests -v
+
+# ---------- Map Pipeline v2 ----------
+BUNDLE ?=
+SNAPSHOT ?= data/hustmap/raw/latest
+VERSION ?= $(shell date -u +%Y%m%dT%H%M%SZ)
+MAP_OUTPUT_DIR ?= data/maps/$(VERSION)
+ARTIFACTS_FILE ?= $(MAP_OUTPUT_DIR)/artifacts.json
+
+map-validate-source:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/validate_mapbundle.py $(BUNDLE)
+
+map-import-custom: db-migrate
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/validate_mapbundle.py $(BUNDLE)
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/import_mapbundle.py $(BUNDLE) --adapter custom
+
+map-import-hustmap: db-migrate
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/import_mapbundle.py $(SNAPSHOT) --adapter hustmap
+
+map-build: db-migrate
+	@if [ -z "$(BUNDLE)" ] && [ -z "$(SNAPSHOT)" ]; then \
+		echo "Specify BUNDLE=<path> or SNAPSHOT=<path>"; exit 1; \
+	fi
+	@if [ -n "$(BUNDLE)" ] && [ "$(BUNDLE)" != "" ]; then \
+		$(MAKE) map-import-custom BUNDLE=$(BUNDLE); \
+		SOURCE_PROVIDER=custom; \
+		SOURCE_VERSION=$$(basename "$(BUNDLE)"); \
+	else \
+		$(MAKE) map-import-hustmap SNAPSHOT=$(SNAPSHOT); \
+		SOURCE_PROVIDER=hustmap; \
+		SOURCE_VERSION=$$(basename "$(SNAPSHOT)"); \
+	fi; \
+	$(MAKE) graph-generate; \
+	$(MAKE) graph-validate; \
+	$(MAKE) map-package VERSION=$(VERSION) MAP_OUTPUT_DIR=$(MAP_OUTPUT_DIR); \
+	$(MAKE) dataset-build VERSION=$(VERSION) SOURCE_PROVIDER=$$SOURCE_PROVIDER SOURCE_VERSION=$$SOURCE_VERSION ARTIFACTS_FILE=$(ARTIFACTS_FILE); \
+	echo "Map build complete: $(VERSION)"
+
+map-package:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/package_map_assets.py --version $(VERSION) --output $(MAP_OUTPUT_DIR)
+
+map-publish:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/publish_dataset.py data/datasets/$(VERSION)
+
+map-rollback:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/publish_dataset.py --rollback

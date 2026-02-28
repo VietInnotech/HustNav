@@ -1,12 +1,15 @@
 # Local Setup and Build
 
 ## Prerequisites
+
 - `uv` (Python environment and dependency manager)
 - `Python 3.12+`
 - `bun` (for `web-app` and `admin-web`)
+- `docker` + `docker compose` (for the dev PostgreSQL instance)
 - `make`
 
 ## Bootstrap
+
 From repo root:
 
 ```bash
@@ -14,11 +17,142 @@ make setup
 ```
 
 This will:
+
 - create `.venv`
 - install Python dependencies
 - install Bun dependencies in `web-app` and `admin-web`
 
+## Environment Variables
+
+Copy `.env` (already present) and adjust if needed:
+
+```bash
+cat .env           # review DATABASE_URL, ADMIN_JWT_SECRET, CORS_ORIGINS
+```
+
+Default database URL: `postgresql+psycopg://hustnav:hustnav@localhost:5432/hustnav`
+
+## Start Dev Database
+
+```bash
+make db-up         # start PostgreSQL 16 + PostGIS 3.4 container on localhost:5432
+make db-migrate    # apply Alembic migrations (creates all tables + geometry columns)
+```
+
+If you previously ran the old `postgres:16` image, run a clean reset once:
+
+```bash
+make db-reset
+```
+
+Rollback one migration:
+
+```bash
+make db-downgrade
+```
+
+Full reset (drop + recreate):
+
+```bash
+make db-reset
+```
+
+## Map Pipeline v2 (Recommended)
+
+The v2 pipeline uses canonical MapBundle contracts, an adapter framework, and
+PostGIS geometry columns. Use this for new imports.
+
+### Validate a MapBundle source directory
+
+```bash
+make map-validate-source BUNDLE=path/to/mapbundle
+# Runs 6 checks: required files, schema, referential integrity, floors, labels, attribution
+```
+
+### Import from a custom GeoJSON MapBundle
+
+```bash
+make map-import-custom BUNDLE=path/to/mapbundle
+# Full-rebuild: clears existing data, loads new bundle transactionally
+```
+
+### Import from a hustmap raw snapshot
+
+```bash
+make map-import-hustmap SNAPSHOT=data/hustmap/raw/latest
+# Converts hustmap snapshot → StagingData → DB (full rebuild)
+```
+
+### Build the standardized v2 dataset
+
+```bash
+make map-build VERSION=custom-v1 BUNDLE=path/to/mapbundle
+# Runs: import -> graph-generate -> graph-validate -> map-package -> dataset-build
+# Outputs:
+#   data/maps/custom-v1/campus.pmtiles
+#   data/maps/custom-v1/artifacts.json
+#   data/datasets/custom-v1/manifest.json (includes source + artifacts metadata)
+```
+
+### Publish and rollback
+
+```bash
+make map-publish VERSION=poc-v2   # validate + atomic symlink swap → current
+make map-rollback                 # restore current from last-known-good
+```
+
+### Graph with config file
+
+```bash
+PYTHONPATH=. uv run python scripts/generate_nav_graph.py \
+  --config path/to/graph-config.json
+```
+
+CLI args override config file values, which override defaults.
+
+---
+
+## Phase A Data Pipeline (Legacy — Still Functional)
+
+Run the full pipeline in order:
+
+```bash
+# 1 — Ingest seed data from data/hustmap/raw/latest
+make seed-ingest
+# Result: 69 buildings, 151 floors, 934 rooms, 16 facilities in DB
+
+# 2 — Generate navigation graph from hustmap vector tiles
+make graph-generate
+# Result: 3 068 nodes, 3 247 edges; 0 snap failures
+
+# 3 — Validate graph structure (8 checks)
+make graph-validate
+
+# 4 — Export versioned dataset bundle
+make dataset-build
+# Output: data/datasets/<UTC-timestamp>/
+
+# Run all four steps in one command:
+make phase-a
+```
+
+Build a named dataset version:
+
+```bash
+PYTHONPATH=. uv run python scripts/build_dataset.py --version poc-v1
+```
+
+Regenerate graph only with custom tile dir or snap radius:
+
+```bash
+PYTHONPATH=. uv run python scripts/generate_nav_graph.py \
+  --tile-dir data/hustmap/raw/latest/map/tiles/map26maptiler \
+  --zoom 16 \
+  --snap-radius 100
+```
+
 ## Run Services
+
 Backend (FastAPI dev server):
 
 ```bash
@@ -40,13 +174,23 @@ bun run dev
 ```
 
 ## Validation Before Push
+
 Run all tests and builds:
 
 ```bash
 make check
 ```
 
+Phase A tests only (fast, SQLite in-memory, no DB required):
+
+```bash
+make phase-a-test
+# or
+PYTHONPATH=. uv run pytest backend/tests/ -v
+```
+
 ## Data Utilities
+
 Refresh external snapshot:
 
 ```bash

@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "name": "Test Data",
+      "license": "CC-BY-4.0",
+      "url": "https://example.com",
+      "notes": "Test attribution"
+    }
+  ]
+}

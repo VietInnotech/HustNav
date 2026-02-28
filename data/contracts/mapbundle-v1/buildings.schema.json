@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/buildings.schema.json",
+  "title": "MapBundle v1 Buildings",
+  "description": "GeoJSON FeatureCollection of campus buildings.",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "type": "string", "const": "FeatureCollection" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "type": "string", "const": "Feature" },
+          "geometry": {
+            "type": ["object", "null"],
+            "properties": {
+              "type": { "type": "string", "enum": ["Point", "Polygon"] },
+              "coordinates": {}
+            }
+          },
+          "properties": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {
+                "type": ["string", "integer"],
+                "description": "Unique building identifier within this bundle."
+              },
+              "name": { "type": "string", "minLength": 1 },
+              "code": { "type": ["string", "null"] },
+              "display_name": { "type": ["string", "null"] },
+              "building_type": { "type": ["string", "null"] },
+              "name_vi": { "type": ["string", "null"] },
+              "name_en": { "type": ["string", "null"] },
+              "total_floor": { "type": ["integer", "null"], "minimum": 0 },
+              "image_url": { "type": ["string", "null"] },
+              "indoor": {
+                "type": ["string", "null"],
+                "description": "Simple Indoor Tagging: 'yes' if building has indoor map coverage."
+              },
+              "source_id": { "type": ["integer", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

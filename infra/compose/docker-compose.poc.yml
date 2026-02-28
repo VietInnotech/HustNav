@@ -2,13 +2,14 @@ version: "3.9"
 
 services:
   postgres:
-    image: postgres:16
+    image: postgis/postgis:16-3.4
     environment:
       POSTGRES_DB: hustnav
       POSTGRES_USER: hustnav
       POSTGRES_PASSWORD: hustnav
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ../scripts/init-pg.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
     restart: unless-stopped
 
   backend-private:

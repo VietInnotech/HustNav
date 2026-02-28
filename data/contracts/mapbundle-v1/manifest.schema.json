@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/manifest.schema.json",
+  "title": "MapBundle v1 Manifest",
+  "description": "Metadata manifest for a HustNav canonical map bundle import.",
+  "type": "object",
+  "required": ["bundle_version", "name"],
+  "properties": {
+    "bundle_version": {
+      "type": "string",
+      "const": "1",
+      "description": "MapBundle contract version."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name for this map bundle."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description of what this bundle contains."
+    },
+    "source_provider": {
+      "type": "string",
+      "description": "Provider / origin of the map data (e.g. 'hustmap', 'custom')."
+    },
+    "source_version": {
+      "type": "string",
+      "description": "Version tag of the source snapshot."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp when this bundle was created."
+    }
+  },
+  "additionalProperties": true
+}

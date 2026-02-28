@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/pathways.schema.json",
+  "title": "MapBundle v1 Pathways",
+  "description": "GeoJSON FeatureCollection of walkable pathways (outdoor and indoor corridors).",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "type": "string", "const": "FeatureCollection" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "type": "string", "const": "Feature" },
+          "geometry": {
+            "type": "object",
+            "required": ["type", "coordinates"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["LineString", "MultiLineString"]
+              },
+              "coordinates": {}
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "id": { "type": ["string", "integer"] },
+              "highway": {
+                "type": ["string", "null"],
+                "description": "OSM highway type (footway, path, service, etc.)."
+              },
+              "level": {
+                "type": ["integer", "null"],
+                "description": "Floor level if indoor pathway."
+              },
+              "building_id": {
+                "type": ["string", "integer", "null"],
+                "description": "Building reference if indoor."
+              },
+              "indoor": {
+                "type": ["string", "null"],
+                "description": "'yes' for indoor pathways."
+              },
+              "weight_factor": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "description": "Optional weight multiplier."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

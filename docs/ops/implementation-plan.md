@@ -1,190 +1,298 @@
 # HustNav Implementation Plan
 
 ## 1. Plan Control
+
+
 - Plan: Implementation Plan
-- Version: v1.2-draft
-- Date: 2026-02-27
+- Version: v1.3-draft
+- Date: 2026-02-28
 - Scope baseline: PRD v1.3
 - Related docs: `docs/architecture/technical-design.md`, `PRD.md`, `Brief.md`
 
+
 ## 2. Delivery Strategy
+
+
 Deliver in controlled increments with explicit acceptance gates:
+
 1. Private core (data, routing, admin, kiosk offline)
 2. Floor-layer completion (building-specific floor maps)
 3. Sync hardening and observability
 4. Local-hosted read-only API and web validation
 
 Each phase must be independently demoable and reversible.
+
 Execution model assumes a lean team augmented by AI coding/research agents.
 
 ## 3. Workstreams
+
 - W1 Data & Graph Foundation
 - W2 Backend APIs (private + public)
 - W3 Android Kiosk
 - W4 Admin Web
 - W5 Public Web
+
 - W6 Platform/SRE/Security
+
 - W7 QA/Validation
 
+
 ## 4. Milestones and Gates
+
 ## M0 Architecture Baseline Approved
+
+
 Entry criteria:
+
 - TDD reviewed
+
 - Scope assumptions captured
 
+
 Exit criteria:
+
+
 - Open questions reduced to launch-critical list
 - Repo skeleton and env templates ready
 
 ## M1 Private Core Functional (Kiosk + Admin)
+
 Entry criteria:
+
+
 - M0 complete
 
+
 Exit criteria:
+
+
 - Admin can CRUD core entities
 - Dataset build/publish available
 - Kiosk can load dataset, search, and route offline
 - Initial graph validation tooling available
 - Baseline ingestion includes full extracted map and all extracted buildings/rooms
 
+
+
 ## M2 Floor-Layer Coverage Ready
+
 Entry criteria:
+
+
 - M1 complete
 
 Exit criteria:
+
 - Building/floor asset inventory is complete for baseline floor catalog
+
 - Second-layer floor maps render for every discovered baseline floor
+
 - Floor transition behavior validated in routing UI
 
 ## M3 Sync and Reliability Hardened
+
+
 Entry criteria:
+
 - M2 complete
 
 Exit criteria:
+
+
 - Startup + 6-hour periodic sync checks with atomic activation working
 - Rollback path validated
+
 - Observability baseline (metrics/logs) active
 - Reliability tests pass against NFR targets
 
 ## M4 Local Web/API Pilot
+
 Entry criteria:
+
 - M3 complete
 
+
 Exit criteria:
+
 - Read-only API and web app run on local self-hosted stack
 - Web app supports search + route preview
 - Rate limiting/CORS/cache policies active
 - Security exposure checks pass
 
+
 ## 5. Detailed Phase Plan
-## Phase A: Data and Routing Foundation (Week 1-2)
+
+## Phase A: Data and Routing Foundation (Week 1-2) — STATUS: COMPLETE (2026-02-28)
+
+### Achieved Results
+
+- **Schema**: 7 tables (`building`, `floor`, `room`, `facility`, `graph_node`, `graph_edge`, `data_version`) + `graph_type_enum`; Alembic migration `3817304842cc_initial_schema`; rollback verified.
+- **Seed**: 69 buildings, 151 floors, 934 rooms, 16 facilities (parkings); 199 bilingual QA warnings logged, no hard errors.
+
+- **Graph**: 3,068 nodes, 3,247 edges; tile-based extraction from z16 hustmap `.pbf` tiles; 5 m node merge (591 pairs collapsed); 50 m gap-bridge pass (77 synthetic edges added); 0 snap failures.
+- **Validator**: 8 structural checks; kiosk node reaches 69/69 entrances (BFS); 13 connected components (12 peripheral, 97.6% main).
+- **Tests**: 37 passing in 1.67 s; SQLite in-memory fixtures; covers models, graph generator, graph validation, and basic routing.
+- **Dataset**: `data/datasets/poc-v1/` with `manifest.json` (version, SHA-256 checksum, entity counts).
+- **Stack frozen**: Python 3.12 / FastAPI / SQLAlchemy 2 / Alembic / psycopg3 / uv; Bun for JS.
+
 Deliverables:
+
+
+
 - Final schema migration set for buildings/floors/rooms/facilities/nodes/edges/data_versions
 - Graph validator (connectivity, orphan node checks, destination-node mapping checks)
 - Seed ingestion pipeline from curated datasets
 - Baseline import for full extracted map + all extracted buildings/rooms
 
 Tasks:
+
+
 - Define DB migrations and constraints
 - Build graph validation script/endpoint
 - Add dataset export prototype format
 - Add deterministic fixture datasets for testing
 - Import and verify current baseline (`69` buildings, `934` rooms snapshot)
+
 - Freeze PoC stack choices (language + libraries) in architecture docs before build-out
 - Freeze JS package/runtime policy as Bun-first for `web-app` and `admin-web`
 
 Acceptance checks:
-- Schema migration idempotence verified
-- Validator catches intentionally broken fixtures
-- Export artifacts follow manifest contract
-- Baseline count checks pass for buildings and rooms
-- Floor catalog generation is deterministic and includes all discovered floors
+
+- [x] Schema migration idempotence verified
+
+- [x] Validator catches intentionally broken fixtures
+
+- [x] Export artifacts follow manifest contract
+- [x] Baseline count checks pass for buildings and rooms
+- [x] Floor catalog generation is deterministic and includes all discovered floors
 
 ## Phase B: Private Backend and Admin (Week 2-4)
+
+
 Deliverables:
+
 - Admin auth (local accounts)
 - Admin CRUD endpoints for core entities
 - Dataset build/publish endpoints
 - Admin UI form/table workflows
 
+
 Tasks:
+
 - Implement admin auth and token middleware
 - Implement CRUD routes + validation layer
 - Implement dataset build/publish orchestration
 - Implement admin UI pages for entity workflows
 
+
+
 Acceptance checks:
+
 - Admin mutation endpoints require auth
 - CRUD and publish flows complete end-to-end
 - Audit logs present for data mutations
+
 - Admin can manage floor-map assets for every discovered building floor
 
 ## Phase C: Kiosk Offline Navigation (Week 3-5)
+
 Deliverables:
+
 - Local search/resolver/routing pipeline
 - Map rendering with second-layer building floor maps and floor transitions
+
 - Kiosk diagnostic page (dataset version, sync status)
 
 Tasks:
+
 - Implement local repositories and indices
+
 - Integrate routing engine with local graph
+
 - Build route rendering UX and error states
 - Add latency instrumentation
 - Implement floor selector and per-floor layer switching
 - Add translation-key completeness checks (no runtime auto-translation fallback)
 
 Acceptance checks:
+
+
 - Kiosk works with network disabled
 - Search p95 <= 500ms and route p95 <= 1s on target hardware
 - Error handling states match PRD
 - Per-floor map rendering works for all discovered baseline floors
 
 ## Phase D: Sync Hardening and Ops Baseline (Week 5-6)
+
+
 Deliverables:
+
 - Startup + periodic sync protocol implementation
 - Atomic dataset activation + rollback
 - Core telemetry dashboards/alerts
 
+
+
 Tasks:
+
 - Implement `/sync/latest` + package fetch flow
 - Implement conditional manifest check (`ETag`/`If-None-Match`)
 - Implement startup trigger + 6-hour periodic check schedule
+
 - Implement checksum verification and staged activation
 - Implement rollback command/path
 - Configure metrics/logging/alerts
 
 Acceptance checks:
+
 - Simulated bad package does not break kiosk
+
 - Rollback can restore prior known-good version
 - Sync success/failure metrics emitted
 
 ## Phase E: Public Read-Only API (Week 6-7)
+
 Deliverables:
+
+
+
 - Public search/destination/route endpoints
 - Self-hosted reverse proxy config with HTTPS
 - CORS allowlist and simple PoC rate-limit policies
 - Local-host deployment profile for testing (`localhost`/LAN)
 
+
 Tasks:
+
 - Build read-only service layer
 - Add request quotas and throttling behavior
 - Add cache headers for static/cacheable responses
 - Add abuse/error monitoring
+
 - Bootstrap Bun workspace/scripts for web runtime and CI (`bun install`, `bun run build`, `bun run test`)
 
 Acceptance checks:
+
 - Public endpoints are read-only
+
 - CORS preflight succeeds for allowed origin only
+
 - Rate-limit behavior validated with load tests
 - API is reachable only via local test topology in this stage
 
 ## Phase F: Public Web App (Week 7-8)
+
 Deliverables:
+
+
 - Public web map UI
 - Search + route preview flow
 - Mobile and desktop responsive behavior
 
 Tasks:
+
+
+
 - Implement map view and search panel
 - Integrate public read-only API
 - Add loading/error/empty states
@@ -192,43 +300,56 @@ Tasks:
 - Ensure Bun-based dev/build/test commands are documented and reproducible
 
 Acceptance checks:
+
+
 - No-login web flow works end-to-end
 - Latest Chrome/Safari/Edge verified
 - Core Web Vitals targets tracked in pilot
 - Web app is validated in local self-hosted test environment
 
+
 ## Phase G: Pilot Hardening and Launch Readiness (Week 8-9)
+
 Deliverables:
+
 - Security review checklist closure
 - Pilot runbook and on-call checklist
 - Optional internet-exposure cutover plan with rollback (post local validation)
 
 Tasks:
+
 - Perform endpoint exposure audit
 - Finalize backup/recovery and incident playbooks
 - Run load and chaos drills
 - Freeze release candidate
 
+
 Acceptance checks:
+
 - All critical risks mitigated or accepted
 - Go-live checklist signed off
 - Rollback drill completed
 
 ## 6. Dependency Map
+
 Critical dependencies:
+
 - Data model finalization before full API/client integration
 - Routing validator before dataset publish confidence
 - Sync protocol stability before pilot
 - Public API readiness before web app launch
 
 External dependencies:
+
 - Domain and TLS certificates
 - Self-hosted reverse proxy/server setup
 - Target kiosk hardware availability
 - Complete floor-map assets for all discovered baseline floors
 
 ## 7. Testing and Quality Gates
+
 Per phase gate:
+
 - Unit and integration tests for changed modules
 - Contract tests for API schemas
 - Regression checks for offline kiosk flows
@@ -236,12 +357,14 @@ Per phase gate:
 - Localization tests that ensure no auto-translation fallback path
 
 Pre-launch gate:
+
 - NFR performance results documented
 - Error budget and alerting thresholds set
 - Incident response runbook reviewed
 - Floor-layer completeness report approved
 
 ## 8. Risk Register
+
 - R1 Graph data quality causes invalid routes
   - Mitigation: mandatory graph validator and publish gate
 - R2 Sync corruption causes kiosk outage
@@ -256,13 +379,18 @@ Pre-launch gate:
   - Mitigation: release-blocking floor coverage gate + explicit QA signoff before publish
 
 ## 9. Governance and Cadence
+
 - Weekly architecture review
 - Twice-weekly implementation sync
 - Weekly risk review with updated mitigation status
 - Decision log maintained in docs with owner/date
 
 ## 10. Immediate Next Actions
-1. Generate baseline coverage report (all buildings/rooms and floor-map asset inventory).
-2. Create initial backlog from this plan (epics -> tasks).
-3. Start Phase A schema + graph validator implementation.
-4. Stand up local self-hosted test environment for API/web/admin.
+
+**Phase A is complete.** Next actions target Phase B (Private Backend and Admin):
+
+1. Implement admin auth (local accounts, JWT middleware).
+2. Implement CRUD admin endpoints for Building / Floor / Room / Facility.
+3. Implement dataset build/publish orchestration endpoint.
+4. Stub admin UI shell (Bun + Vite, protected routes).
+5. Run Phase A regression suite (`make phase-a-test`) before merging any Phase B change.

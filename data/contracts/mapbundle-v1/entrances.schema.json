@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/entrances.schema.json",
+  "title": "MapBundle v1 Entrances",
+  "description": "GeoJSON FeatureCollection of building entrance points.",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "type": "string", "const": "FeatureCollection" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "type": "string", "const": "Feature" },
+          "geometry": {
+            "type": "object",
+            "required": ["type", "coordinates"],
+            "properties": {
+              "type": { "type": "string", "const": "Point" },
+              "coordinates": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 3
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "required": ["id", "building_id"],
+            "properties": {
+              "id": { "type": ["string", "integer"] },
+              "building_id": {
+                "type": ["string", "integer"],
+                "description": "Reference to parent building."
+              },
+              "label": { "type": ["string", "null"] },
+              "level": {
+                "type": ["integer", "null"],
+                "description": "Entrance level (default 1)."
+              },
+              "indoor": { "type": ["string", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

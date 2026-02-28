@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "r1",
+        "building_id": "NONEXISTENT",
+        "level": 1,
+        "room_code": "X1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [105.8455, 21.0055] },
+      "properties": {
+        "id": "f1",
+        "facility_type": "PARKING",
+        "label_vi": "Bãi đỗ 1",
+        "label_en": "Parking 1"
+      }
+    }
+  ]
+}

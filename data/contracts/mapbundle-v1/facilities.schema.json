@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hustnav.local/schemas/mapbundle-v1/facilities.schema.json",
+  "title": "MapBundle v1 Facilities",
+  "description": "GeoJSON FeatureCollection of campus facilities (parkings, gates, etc.).",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "type": "string", "const": "FeatureCollection" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "type": "string", "const": "Feature" },
+          "geometry": {
+            "type": ["object", "null"],
+            "properties": {
+              "type": { "type": "string", "enum": ["Point"] },
+              "coordinates": {}
+            }
+          },
+          "properties": {
+            "type": "object",
+            "required": ["id", "facility_type"],
+            "properties": {
+              "id": { "type": ["string", "integer"] },
+              "facility_type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "E.g. PARKING, GATE, ATM, etc."
+              },
+              "label_vi": { "type": ["string", "null"] },
+              "label_en": { "type": ["string", "null"] },
+              "display_name": { "type": ["string", "null"] },
+              "open_hours": { "type": ["string", "null"] },
+              "source_id": { "type": ["integer", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

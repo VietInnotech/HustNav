@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [105.845, 21.005] },
+      "properties": {
+        "id": "b1",
+        "name": "Building C1",
+        "code": "C1",
+        "display_name": "C1 Building",
+        "building_type": "academic",
+        "total_floor": 2,
+        "indoor": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [105.846, 21.006] },
+      "properties": {
+        "id": "b2",
+        "name": "Building D3",
+        "code": "D3",
+        "display_name": "D3 Building",
+        "building_type": "academic",
+        "total_floor": 1,
+        "indoor": "yes"
+      }
+    }
+  ]
+}

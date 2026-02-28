@@ -1,0 +1,7 @@
+{
+  "floors": [
+    { "building_id": "b1", "level": 1 },
+    { "building_id": "b1", "level": 2 },
+    { "building_id": "b2", "level": 1 }
+  ]
+}

@@ -27,5 +27,11 @@ dist/
 *.apk
 *.aab
 
+# Pipeline generated artifacts
+cache/
+data/staging/
+data/datasets/
+data/maps/
+
 # Logs
 *.log
