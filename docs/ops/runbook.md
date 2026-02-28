@@ -149,6 +149,51 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 - Public web search and route preview work without login.
 - Public API simple rate-limiting (`60 req/min/IP`) is active; HTTPS is required before internet exposure.
 - Web/admin JS dependencies and scripts run with Bun (`bun install`, `bun run ...`).
+- All 138 backend tests pass (`PYTHONPATH=. uv run pytest backend/tests/ -v`).
+
+## Public Read-Only API (Phase E)
+
+### Endpoint Inventory
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/api/v1/buildings` | List buildings (optional `name` / `code` filter) |
+| GET | `/api/v1/buildings/{id}` | Building detail with floor list |
+| GET | `/api/v1/rooms` | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET | `/api/v1/rooms/{id}` | Room detail |
+| GET | `/api/v1/facilities` | List facilities (optional `type` filter) |
+| GET | `/api/v1/facilities/{id}` | Facility detail |
+| GET | `/api/v1/search?q=` | Bilingual ranked search across buildings, rooms, facilities |
+| POST | `/api/v1/route` | Dijkstra shortest-path with outdoor/indoor segment split |
+| GET | `/api/v1/datasets/current` | Current dataset manifest (version, checksum, counts) |
+
+### Architecture Notes
+
+- **Router**: `backend/app/routers/public.py` — included in all app modes (public + private).
+- **Services**: `backend/app/services/routing.py` (Dijkstra + segmentation), `backend/app/services/search.py` (ILIKE + scoring).
+- **Schemas**: `backend/app/schemas.py` — 14 Pydantic v2 response models.
+- **App mode**: When `APP_MODE=public`, the admin router is excluded; public + health routers remain.
+- **Deployment hardening** (not yet active): CORS allowlist, rate-limit (`60 req/min/IP`), cache headers, HTTPS.
+
+### Routing Response Structure
+
+A successful route returns:
+
+- `total_distance_m` — sum of all segment distances
+- `segments[]` — ordered list, each with `type` (`outdoor` / `indoor`), optional `building_id` / `building_name` / `floor_level`, `distance_m`, and `nodes[]` with lat/lon steps
+- Boundary nodes are duplicated at segment transitions so segment distances sum correctly
+
+If no path exists, the response returns HTTP 200 with `{ "error": "no_route_found", "message": "..." }`.
+
+### Search Scoring
+
+Results are ranked by best match across `name`, `name_vi`, `name_en`, `code` fields:
+
+| Match type | Score |
+| ---------- | ----- |
+| Exact (case-insensitive) | 100 |
+| Starts-with | 80 |
+| Contains | 60 |
 
 ## Graph Validator Checks (Reference)
 

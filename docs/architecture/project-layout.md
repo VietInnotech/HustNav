@@ -17,7 +17,10 @@
 backend/
   app/
     db.py                 SQLAlchemy engine + psycopg3 session factory
-    main.py               FastAPI app factory
+    main.py               FastAPI app factory (public/private mode toggle)
+    schemas.py            14 Pydantic v2 response schemas
+    auth.py               JWT authentication helpers
+    dependencies.py       FastAPI dependency injection (DB session, auth)
     models/
       base.py             DeclarativeBase + TimestampMixin
       building.py
@@ -28,6 +31,20 @@ backend/
                           VERTICAL_TRANSIT, KIOSK, PARKING)
       edge.py
       data_version.py
+    routers/
+      health.py           Health/readiness endpoint
+      admin.py            Admin-only endpoints (auth-required)
+      public.py           9 public read-only endpoints (buildings, rooms,
+                          facilities, search, route, dataset manifest)
+    services/
+      __init__.py
+      routing.py          Dijkstra shortest-path + route segmentation
+      search.py           Bilingual ILIKE search with relevance scoring
+    map_ingest/
+      base_adapter.py     ABC for source adapters
+      hustmap_adapter.py  Hustmap snapshot adapter
+      custom_geojson_adapter.py  MapBundle v1 adapter
+      import_pipeline.py  Staged full-rebuild import orchestrator
   alembic/
     env.py                DATABASE_URL override + psycopg3 dialect fix
     versions/             Migration scripts
@@ -38,6 +55,12 @@ backend/
     test_graph_validation.py  Connectivity, orphan, coverage, weight checks
     test_routing_basic.py     Dijkstra routing on fixture graph
     test_health.py            FastAPI health endpoint tests
+    test_admin_auth.py        Admin auth / JWT tests
+    test_map_ingest.py        Adapter + import pipeline tests
+    test_mapbundle_validation.py  MapBundle schema validation tests
+    test_public_api.py        Public API endpoint integration tests (33 tests)
+    test_routing_service.py   Routing service unit tests (8 tests)
+    test_search_service.py    Search service unit tests (12 tests)
 ```
 
 ## Key Scripts

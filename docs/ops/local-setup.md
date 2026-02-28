@@ -181,12 +181,76 @@ Run all tests and builds:
 make check
 ```
 
-Phase A tests only (fast, SQLite in-memory, no DB required):
+Full backend test suite (138 tests, SQLite in-memory, no DB required):
+
+```bash
+PYTHONPATH=. uv run pytest backend/tests/ -v
+```
+
+Phase A tests only (fast subset):
 
 ```bash
 make phase-a-test
-# or
-PYTHONPATH=. uv run pytest backend/tests/ -v
+```
+
+## Testing Public API Endpoints
+
+Start the backend dev server, then exercise the public API:
+
+```bash
+make backend-run   # starts on http://localhost:8000
+```
+
+### Buildings
+
+```bash
+# List all buildings
+curl -s http://localhost:8000/api/v1/buildings | python -m json.tool
+
+# Filter by name
+curl -s 'http://localhost:8000/api/v1/buildings?name=C1' | python -m json.tool
+
+# Building detail (replace {id} with a real building ID)
+curl -s http://localhost:8000/api/v1/buildings/{id} | python -m json.tool
+```
+
+### Rooms
+
+```bash
+# List all rooms (paginated, default limit 50)
+curl -s http://localhost:8000/api/v1/rooms | python -m json.tool
+
+# Filter by building
+curl -s 'http://localhost:8000/api/v1/rooms?building_id={id}' | python -m json.tool
+```
+
+### Facilities
+
+```bash
+curl -s http://localhost:8000/api/v1/facilities | python -m json.tool
+```
+
+### Bilingual Search
+
+```bash
+# Search in Vietnamese or English
+curl -s 'http://localhost:8000/api/v1/search?q=thu+vien' | python -m json.tool
+curl -s 'http://localhost:8000/api/v1/search?q=library' | python -m json.tool
+```
+
+### Routing
+
+```bash
+# POST a route request (origin_node_id → destination_node_id)
+curl -s -X POST http://localhost:8000/api/v1/route \
+  -H 'Content-Type: application/json' \
+  -d '{"origin_node_id": 1, "destination_node_id": 100}' | python -m json.tool
+```
+
+### Dataset Manifest
+
+```bash
+curl -s http://localhost:8000/api/v1/datasets/current | python -m json.tool
 ```
 
 ## Data Utilities

@@ -51,4 +51,13 @@ Campus navigation platform for HUST with two user channels:
 - CI is defined in `.github/workflows/ci.yml`.
 
 ## Status
-This repository now includes build-ready scaffolding for backend and Bun-based web/admin apps.
+
+Phase A (Data & Routing Foundation) and Phase E (Public Read-Only API) are complete.
+
+Backend provides **9** public read-only endpoints (`/api/v1/buildings`, `/api/v1/rooms`,
+`/api/v1/facilities`, `/api/v1/search`, `/api/v1/route`, `/api/v1/datasets/current`)
+with Dijkstra routing and bilingual search.
+
+**138** automated tests passing (~5 s), SQLite in-memory fixtures.
+
+See `docs/README.md` for full delivery status.

@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.routers import admin, health
+from backend.app.routers import admin, health, public
 
 
 def _normalize_origins(raw: str | None) -> list[str]:
@@ -63,6 +63,9 @@ def create_app(
 
     # Always include health/meta routes.
     app.include_router(health.router)
+
+    # Public read-only API is included in all modes (Invariant 7).
+    app.include_router(public.router)
 
     # Include admin routes only when NOT explicitly public (Invariant 6/7).
     if mode != "public":

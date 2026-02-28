@@ -20,7 +20,7 @@ Current baseline policy:
 - local-only hosting for current testing
 - bilingual UI without runtime auto-translation fallback
 
-## Delivery Status (as of 2026-02-28)
+## Delivery Status (as of 2026-03-01)
 
 | Phase | Status | Notes |
 |-------|--------|-------|
@@ -28,7 +28,7 @@ Current baseline policy:
 | Phase B — Private Backend & Admin | Not started | |
 | Phase C — Kiosk Offline Navigation | Not started | |
 | Phase D — Sync Hardening & Ops | Not started | |
-| Phase E — Public Read-Only API | Not started | |
+| Phase E — Public Read-Only API | **Substantially complete** | 9 endpoints, search + routing services, schemas, tests |
 | Phase F — Public Web App | Not started | |
 | Phase G — Pilot Hardening | Not started | |
 
@@ -37,5 +37,12 @@ Current baseline policy:
 - Navigation graph: **3,068** nodes, **3,247** edges extracted from hustmap vector tiles
 - Kiosk reachability: **69/69** entrances reachable from kiosk node
 - 97.6% main connected component
-- **37** automated tests passing (1.7 s), SQLite in-memory fixtures
 - Dataset bundle `data/datasets/poc-v1` built with SHA-256 integrity checksum
+
+### Phase E Results
+- **9** public read-only API endpoints: buildings (list/detail), rooms (list/detail), facilities (list/detail), search, route, dataset manifest
+- **Routing service**: Dijkstra shortest-path with outdoor/indoor route segmentation by floor/building
+- **Search service**: Bilingual ILIKE search with relevance scoring (exact → prefix → contains)
+- **14** Pydantic v2 response schemas
+- Rate-limit and CORS policies not yet active (deferred to deployment hardening)
+- **138** automated tests passing (~5 s), SQLite in-memory fixtures

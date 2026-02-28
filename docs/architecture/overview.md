@@ -1,8 +1,10 @@
 # Architecture Overview
 
-> **Phase A complete** (2026-02-28): schema migrations, seed ingestion (69 buildings / 934 rooms), tile-based navigation graph (3 068 nodes / 3 247 edges), graph validator, 37 automated tests, dataset export prototype.
+> **Phase A complete** (2026-02-28): schema migrations, seed ingestion (69 buildings / 934 rooms), tile-based navigation graph (3 068 nodes / 3 247 edges), graph validator, dataset export prototype.
 >
 > **Map Pipeline v2** (2026-02-28): standardized map authoring, source-agnostic import/export pipeline with canonical contract (MapBundle v1), custom + hustmap adapters, staged full-rebuild activation, PMTiles packaging, PostGIS foundation, attribution gates.
+>
+> **Phase E substantially complete** (2026-03-01): 9 public read-only API endpoints (buildings, rooms, facilities, search, route, dataset manifest), Dijkstra routing with segment split, bilingual search service, 14 Pydantic v2 schemas, 138 automated tests passing.
 
 ## Components
 

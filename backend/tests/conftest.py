@@ -20,7 +20,11 @@ from backend.app.models.node import GraphType
 @pytest.fixture()
 def engine():
     """In-memory SQLite engine with all tables created."""
-    eng = create_engine("sqlite://", echo=False)
+    eng = create_engine(
+        "sqlite://",
+        echo=False,
+        connect_args={"check_same_thread": False},
+    )
 
     # SQLite doesn't enforce FK by default
     @event.listens_for(eng, "connect")

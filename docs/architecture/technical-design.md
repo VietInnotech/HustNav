@@ -349,7 +349,23 @@ CLI: `scripts/import_mapbundle.py --adapter custom|hustmap --source <path>`
 
 ## 10. API Contract (PoC)
 
-## 10.1 Public Read-Only API
+## 10.1 Public Read-Only API — STATUS: IMPLEMENTED (Phase E)
+
+Actual implemented paths (prefix `/api/v1`):
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/buildings` | List buildings (optional `name` / `code` filter) |
+| GET | `/buildings/{id}` | Building detail with floor list |
+| GET | `/rooms` | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET | `/rooms/{id}` | Room detail |
+| GET | `/facilities` | List facilities (optional `type` filter) |
+| GET | `/facilities/{id}` | Facility detail |
+| GET | `/search?q=` | Bilingual ranked search across buildings, rooms, facilities |
+| POST | `/route` | Dijkstra shortest-path with outdoor/indoor segment split |
+| GET | `/datasets/current` | Current dataset manifest (version, checksum, counts) |
+
+Original design paths (retained for reference):
 
 `GET /public/search?q=...&type=...`
 
@@ -397,8 +413,9 @@ CLI: `scripts/import_mapbundle.py --adapter custom|hustmap --source <path>`
 
 Algorithm:
 
-- **Dijkstra (Phase A implemented)**; A\* planned for performance optimization in a later phase
+- **Dijkstra (implemented in Phase A, service layer added in Phase E)**; A\* planned for performance optimization if needed
 - Phase A validation: BFS/Dijkstra from kiosk reaches 69/69 entrances; 97.6% of nodes in single main component
+- Phase E: `backend/app/services/routing.py` exposes `compute_route()` with outdoor/indoor segment split; boundary nodes duplicated at segment transitions so segment distances sum correctly
 
 Inputs:
 
@@ -481,10 +498,13 @@ Alerting:
 
 ## 15. Testing Strategy
 
-**Phase A status: 37 tests passing in 1.67 s** (SQLite in-memory fixtures; no external DB required).
-File pattern: `backend/tests/` — `conftest.py`, `test_models.py`, `test_graph_generator.py`, `test_graph_validation.py`, `test_routing_basic.py`.
+**Current status: 138 tests passing in ~5 s** (SQLite in-memory fixtures; no external DB required).
 
-**Map Pipeline v2 tests**: `test_mapbundle_validation.py` (schema/fixture validation), `test_map_ingest.py` (adapter + import pipeline with dry-run, full import, idempotency, and invalid bundle checks).
+Phase A tests: `conftest.py`, `test_models.py`, `test_graph_generator.py`, `test_graph_validation.py`, `test_routing_basic.py`, `test_health.py`.
+
+Map Pipeline v2 tests: `test_mapbundle_validation.py`, `test_map_ingest.py` (adapter + import pipeline with dry-run, full import, idempotency, and invalid bundle checks).
+
+Phase E tests: `test_public_api.py` (33 endpoint integration tests), `test_routing_service.py` (8 Dijkstra/segmentation tests), `test_search_service.py` (12 bilingual search + scoring tests).
 
 Unit tests:
 
