@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +35,7 @@ GRAPH_SEED_PATH = Path("data/staging/graph_seed.json")
 # GeoJSON helpers
 # ------------------------------------------------------------------
 
+
 def _feature_collection(features: list[dict]) -> dict:
     return {"type": "FeatureCollection", "features": features}
 
@@ -50,25 +50,28 @@ def _point(lon: float | None, lat: float | None) -> dict | None:
 # Entity serializers
 # ------------------------------------------------------------------
 
+
 def _export_buildings(session) -> dict:
     buildings = session.execute(select(Building)).scalars().all()
     features = []
     for b in buildings:
-        features.append({
-            "type": "Feature",
-            "geometry": _point(b.coordinate_lon, b.coordinate_lat),
-            "properties": {
-                "id": b.id,
-                "name": b.name,
-                "code": b.code,
-                "display_name": b.display_name,
-                "building_type": b.type,
-                "total_floor": b.total_floor,
-                "image_url": b.image_url,
-                "source_id": b.source_id,
-                "indoor": "yes",
-            },
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": _point(b.coordinate_lon, b.coordinate_lat),
+                "properties": {
+                    "id": b.id,
+                    "name": b.name,
+                    "code": b.code,
+                    "display_name": b.display_name,
+                    "building_type": b.type,
+                    "total_floor": b.total_floor,
+                    "image_url": b.image_url,
+                    "source_id": b.source_id,
+                    "indoor": "yes",
+                },
+            }
+        )
     return _feature_collection(features)
 
 
@@ -76,12 +79,14 @@ def _export_floors(session) -> dict:
     floors = session.execute(select(Floor)).scalars().all()
     items = []
     for f in floors:
-        items.append({
-            "building_id": f.building_id,
-            "level": f.level,
-            "name": f"Floor {f.level}",
-            "map_asset_ref": f.map_asset_path,
-        })
+        items.append(
+            {
+                "building_id": f.building_id,
+                "level": f.level,
+                "name": f"Floor {f.level}",
+                "map_asset_ref": f.map_asset_path,
+            }
+        )
     return {"floors": items}
 
 
@@ -93,22 +98,24 @@ def _export_rooms(session) -> dict:
         level = None
         if r.floor:
             level = r.floor.level
-        features.append({
-            "type": "Feature",
-            "geometry": None,  # rooms don't have standalone geometry in source
-            "properties": {
-                "id": r.id,
-                "building_id": r.building_id,
-                "level": level,
-                "room_code": r.room_code,
-                "name_vi": r.name_vi,
-                "name_en": r.name_en,
-                "room_type": r.type,
-                "capacity": r.capacity,
-                "display_name": r.display_name,
-                "source_id": getattr(r, "source_id", None),
-            },
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": None,  # rooms don't have standalone geometry in source
+                "properties": {
+                    "id": r.id,
+                    "building_id": r.building_id,
+                    "level": level,
+                    "room_code": r.room_code,
+                    "name_vi": r.name_vi,
+                    "name_en": r.name_en,
+                    "room_type": r.type,
+                    "capacity": r.capacity,
+                    "display_name": r.display_name,
+                    "source_id": getattr(r, "source_id", None),
+                },
+            }
+        )
     return _feature_collection(features)
 
 
@@ -116,19 +123,21 @@ def _export_facilities(session) -> dict:
     facilities = session.execute(select(Facility)).scalars().all()
     features = []
     for f in facilities:
-        features.append({
-            "type": "Feature",
-            "geometry": _point(f.coordinate_lon, f.coordinate_lat),
-            "properties": {
-                "id": f.id,
-                "facility_type": f.type,
-                "label_vi": f.label_vi,
-                "label_en": f.label_en,
-                "display_name": f.display_name,
-                "open_hours": f.open_hours,
-                "source_id": f.source_id,
-            },
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": _point(f.coordinate_lon, f.coordinate_lat),
+                "properties": {
+                    "id": f.id,
+                    "facility_type": f.type,
+                    "label_vi": f.label_vi,
+                    "label_en": f.label_en,
+                    "display_name": f.display_name,
+                    "open_hours": f.open_hours,
+                    "source_id": f.source_id,
+                },
+            }
+        )
     return _feature_collection(features)
 
 
@@ -138,16 +147,19 @@ def _export_entrances_from_seed(seed: dict) -> dict:
     for i, ent in enumerate(seed.get("entrances", []), start=1):
         lon = ent.get("coordinate_lon")
         lat = ent.get("coordinate_lat")
-        features.append({
-            "type": "Feature",
-            "geometry": _point(lon, lat),
-            "properties": {
-                "id": i,
-                "building_id": ent.get("building_id") or ent.get("building_bundle_id"),
-                "label": ent.get("label"),
-                "level": ent.get("level", 1),
-            },
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": _point(lon, lat),
+                "properties": {
+                    "id": i,
+                    "building_id": ent.get("building_id")
+                    or ent.get("building_bundle_id"),
+                    "label": ent.get("label"),
+                    "level": ent.get("level", 1),
+                },
+            }
+        )
     return _feature_collection(features)
 
 
@@ -155,18 +167,21 @@ def _export_pathways_from_seed(seed: dict) -> dict:
     """Reconstruct pathways.geojson from graph seed data."""
     features = []
     for i, pw in enumerate(seed.get("pathways", []), start=1):
-        features.append({
-            "type": "Feature",
-            "geometry": pw.get("geometry") or {"type": "LineString", "coordinates": []},
-            "properties": {
-                "id": pw.get("bundle_id") or i,
-                "highway": pw.get("highway"),
-                "level": pw.get("level"),
-                "building_id": pw.get("building_bundle_id"),
-                "indoor": pw.get("indoor"),
-                "weight_factor": pw.get("weight_factor"),
-            },
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": pw.get("geometry")
+                or {"type": "LineString", "coordinates": []},
+                "properties": {
+                    "id": pw.get("bundle_id") or i,
+                    "highway": pw.get("highway"),
+                    "level": pw.get("level"),
+                    "building_id": pw.get("building_bundle_id"),
+                    "indoor": pw.get("indoor"),
+                    "weight_factor": pw.get("weight_factor"),
+                },
+            }
+        )
     return _feature_collection(features)
 
 
@@ -174,7 +189,10 @@ def _export_pathways_from_seed(seed: dict) -> dict:
 # Main export
 # ------------------------------------------------------------------
 
-def export_mapbundle(output_dir: str, *, bundle_name: str = "Exported MapBundle") -> str:
+
+def export_mapbundle(
+    output_dir: str, *, bundle_name: str = "Exported MapBundle"
+) -> str:
     """Export DB to MapBundle v1 directory. Returns output path."""
     session = SessionLocal()
     try:
@@ -255,6 +273,7 @@ def _write(path: Path, data: dict) -> None:
 # ------------------------------------------------------------------
 # CLI
 # ------------------------------------------------------------------
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(

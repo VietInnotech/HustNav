@@ -3,8 +3,7 @@
 Reads from data/hustmap/raw/<snapshot>/api/ (buildings, rooms, parkings)
 and produces StagingData that follows the same canonical path as the custom adapter.
 
-This replaces the direct-to-DB ingestion in ingest_hustmap_seed.py with
-an adapter that feeds into the standard import pipeline.
+This is the standard ingestion path for hustmap data via the import pipeline.
 """
 
 from __future__ import annotations

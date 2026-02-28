@@ -41,12 +41,16 @@ backend/
 ## Key Scripts
 ```
 scripts/
-  ingest_hustmap_seed.py  Parse raw baseline → DB (buildings, floors, rooms, parkings)
+  import_mapbundle.py     Import map data via adapter pipeline (hustmap or custom)
   generate_nav_graph.py   Extract tile-based outdoor graph + indoor star topology
   validate_graph.py       8-check structural validator (connectivity, orphans …)
   build_dataset.py        Export versioned JSON bundle + manifest.json + checksum
   fetch_hustmap_snapshot.py   Download fresh raw snapshot from hustmap
   promote_hustmap_seed.py     Promote snapshot to canonical seed
+  publish_dataset.py      Atomic dataset publish with symlink swap + rollback
+  package_map_assets.py   Package vector tiles into PMTiles
+  export_mapbundle.py     Export DB state as MapBundle v1
+  validate_mapbundle.py   Validate MapBundle v1 directory structure
 ```
 
 ## Data Paths

@@ -3,12 +3,14 @@
 This document defines the standardized mapping stack for HustNav PoC v2.
 
 ## Goals
+
 - Keep map authoring source-agnostic.
 - Preserve deterministic offline dataset builds.
 - Use standards where practical for interoperability and maintainability.
 - Keep self-hosted, local-first operability.
 
 ## Adopted Standards
+
 1. `GeoJSON` for canonical exchange payloads (`MapBundle v1`).
 2. `JSON Schema (draft 2020-12)` for source contract validation.
 3. `PMTiles v3` for packaged tile artifact distribution.
@@ -17,6 +19,7 @@ This document defines the standardized mapping stack for HustNav PoC v2.
 6. `WGS-84` coordinates for graph and map entity geometry.
 
 ## Standardized Pipeline
+
 1. **Source Validation**
    - Validate `MapBundle v1` against contract schemas.
 2. **Import Activation**
@@ -42,6 +45,7 @@ This document defines the standardized mapping stack for HustNav PoC v2.
    - Retain `last-known-good` rollback pointer.
 
 ## Current Stack Components
+
 - Authoring/Input: QGIS-compatible GeoJSON bundle (`MapBundle v1`) and hustmap adapter.
 - Editing: Export DB→MapBundle (`export_mapbundle.py`), edit in QGIS, re-import via pipeline.
 - Storage: PostgreSQL 16 + PostGIS 3.4 (`geom` + GIST indexes) + `pg_trgm`.
@@ -49,11 +53,13 @@ This document defines the standardized mapping stack for HustNav PoC v2.
 - Rendering targets: MapLibre clients (Android + web).
 
 ## Operational Defaults
+
 - Tile-first graph extraction; seed fallback only when tile network is empty.
 - Graph seed files are written only after successful DB activation commit.
 - PMTiles and dataset versions are output in version-scoped directories.
 
 ## References
+
 - PMTiles repository: <https://github.com/protomaps/PMTiles>
 - PMTiles concepts/docs: <https://docs.protomaps.com/pmtiles/>
 - PostGIS manual (geometry + MVT): <https://postgis.net/docs/manual-3.4/postgis-en.html>

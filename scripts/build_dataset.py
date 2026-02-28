@@ -52,6 +52,8 @@ def _serialize_buildings(session) -> list[dict]:
             "name": b.name,
             "code": b.code,
             "display_name": b.display_name,
+            "name_vi": b.name_vi,
+            "name_en": b.name_en,
             "type": b.type,
             "coordinate_lat": b.coordinate_lat,
             "coordinate_lon": b.coordinate_lon,
@@ -147,11 +149,17 @@ def _write_json(path: str, data: list | dict) -> None:
 
 
 def _hash_directory(dirpath: str) -> str:
-    """SHA-256 of all JSON files in a directory (deterministic order)."""
+    """SHA-256 of all JSON files in a directory (deterministic order).
+
+    Excludes manifest.json — it contains the checksum and is written
+    after the hash is computed. Must match publish_dataset.py logic.
+    """
     h = hashlib.sha256()
     for root, _, files in sorted(os.walk(dirpath)):
         for fname in sorted(files):
             if not fname.endswith(".json"):
+                continue
+            if fname == "manifest.json":
                 continue
             fpath = os.path.join(root, fname)
             with open(fpath, "rb") as f:

@@ -23,7 +23,7 @@ help:
 	@echo "  db-reset        - destroy and recreate dev DB"
 	@echo "  db-migrate      - run Alembic migrations"
 	@echo "  db-downgrade    - rollback last Alembic migration"
-	@echo "  seed-ingest     - ingest hustmap seed data into DB"
+	@echo "  seed-ingest     - ingest hustmap seed via adapter pipeline"
 	@echo "  graph-generate  - generate navigation graph"
 	@echo "  graph-validate  - validate graph integrity"
 	@echo "  dataset-build   - build kiosk dataset package"
@@ -92,8 +92,8 @@ db-downgrade:
 	PYTHONPATH=. uv run --python $(PYTHON) alembic -c backend/alembic.ini downgrade -1
 
 # ---------- Phase A Pipeline ----------
-seed-ingest:
-	PYTHONPATH=. uv run --python $(PYTHON) python scripts/ingest_hustmap_seed.py
+seed-ingest: db-migrate
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/import_mapbundle.py $(SNAPSHOT) --adapter hustmap
 
 graph-generate:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/generate_nav_graph.py
@@ -107,7 +107,7 @@ dataset-build:
 		$(if $(SOURCE_VERSION),--source-version $(SOURCE_VERSION),) \
 		$(if $(ARTIFACTS_FILE),--artifacts-file $(ARTIFACTS_FILE),)
 
-phase-a: db-migrate seed-ingest graph-generate graph-validate dataset-build
+phase-a: seed-ingest graph-generate graph-validate dataset-build
 	@echo "Phase A pipeline complete."
 
 phase-a-test:

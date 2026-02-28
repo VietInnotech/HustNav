@@ -15,6 +15,8 @@ class Building(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     code: Mapped[str | None] = mapped_column(String(50), nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    name_vi: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    name_en: Mapped[str | None] = mapped_column(String(200), nullable=True)
     type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     coordinate_lat: Mapped[float | None] = mapped_column(Float, nullable=True)
     coordinate_lon: Mapped[float | None] = mapped_column(Float, nullable=True)

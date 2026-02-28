@@ -11,7 +11,8 @@ dependencies = [
   "alembic",
   "psycopg[binary]",
   "geoalchemy2",
-  "scipy",
+  "pyjwt",
+  "pydantic",
   "mapbox-vector-tile",
   "jsonschema",
   "pmtiles",
@@ -22,9 +23,6 @@ dev = [
   "httpx",
   "pytest",
   "pytest-asyncio",
-  "osmnx",
-  "networkx",
-  "shapely",
   "factory-boy",
 ]
 
