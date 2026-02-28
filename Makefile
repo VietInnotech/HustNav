@@ -37,6 +37,7 @@ help:
 	@echo "  map-package          - package map assets into PMTiles (VERSION=tag)"
 	@echo "  map-publish          - publish dataset version as current (VERSION=tag)"
 	@echo "  map-rollback         - rollback current to last-known-good"
+	@echo "  map-extract-basemap  - extract Protomaps basemap for HUST region"
 
 setup:
 	@if [ ! -d .venv ]; then uv venv .venv; fi
@@ -159,3 +160,17 @@ map-publish:
 
 map-rollback:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/publish_dataset.py --rollback
+
+# ---------- Basemap ----------
+# HUST campus bbox with ~5km padding for context
+BASEMAP_BBOX ?= 105.78,20.96,105.91,21.06
+BASEMAP_MAXZOOM ?= 15
+BASEMAP_SOURCE ?= https://build.protomaps.com/20260228.pmtiles
+BASEMAP_OUTPUT ?= web-app/public/tiles/basemap.pmtiles
+
+map-extract-basemap:
+	@command -v pmtiles >/dev/null 2>&1 || { echo "pmtiles CLI not found. Install: https://github.com/protomaps/go-pmtiles/releases"; exit 1; }
+	@mkdir -p $(dir $(BASEMAP_OUTPUT))
+	pmtiles extract $(BASEMAP_SOURCE) $(BASEMAP_OUTPUT) \
+		--bbox=$(BASEMAP_BBOX) --maxzoom=$(BASEMAP_MAXZOOM)
+	@echo "Basemap extracted to $(BASEMAP_OUTPUT)"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import enum
 
+from geoalchemy2 import Geometry
 from sqlalchemy import Enum, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +32,10 @@ class Node(Base):
     label: Mapped[str | None] = mapped_column(String(200), nullable=True)
     x: Mapped[float] = mapped_column(Float, nullable=False, doc="Longitude")
     y: Mapped[float] = mapped_column(Float, nullable=False, doc="Latitude")
+
+    # PostGIS geometry — populated from x/y by migration.
+    geom = mapped_column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
+
     floor_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("floors.id", ondelete="SET NULL"), nullable=True
     )

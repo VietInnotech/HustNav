@@ -234,15 +234,21 @@ Key invariants:
 
 ## 8.2 Map Layering Model (PoC)
 
-Layer 1 (campus):
+Layer 1 (basemap):
 
-- Whole-campus vector/raster base map from extracted baseline.
+- Protomaps OSM extract PMTiles (z0–15): world/street context, styled via `@protomaps/basemaps`.
 
-Layer 2 (building floor):
+Layer 2 (campus):
 
-- Building-specific floor map for each discovered baseline floor.
+- hustmap campus PMTiles (z16–18): buildings, paths, campus POIs.
+
+Layer 3 (building floor):
+
+- Building-specific floor GeoJSON fetched from API for each discovered baseline floor.
 - Route overlays are projected into selected floor coordinate space.
 - Floor switcher must preserve route context when transitioning levels.
+
+All three layers are vector-only. No raster tile dependencies at runtime.
 
 ## 8.3 Search Index Strategy
 
@@ -496,8 +502,9 @@ Validation:
 
 ## 12.3 Compliance and Attribution
 
-- Maintain OSM attribution where required
-- Track third-party data source provenance
+- Maintain OSM attribution (© OpenStreetMap contributors, ODbL) for Protomaps basemap and any OSM-derived data.
+- Credit Protomaps project for basemap tooling (BSD-3-Clause).
+- Track third-party data source provenance.
 
 ## 13. Observability
 

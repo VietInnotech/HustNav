@@ -10,7 +10,11 @@
 import { useCallback, useState } from "react";
 import type { RouteResponse, SearchResultItem } from "./api";
 import { DetailPanel, MapView, RoutePanel, SearchBar } from "./components";
-import { useRoute } from "./hooks/useApi";
+import {
+  useBuildingsGeoJSON,
+  useFacilitiesGeoJSON,
+  useRoute,
+} from "./hooks/useApi";
 import { useI18n } from "./i18n";
 
 import "./styles.css";
@@ -32,6 +36,10 @@ export function App() {
   const [mobileOpen, setMobileOpen] = useState(true);
 
   const routeMutation = useRoute();
+
+  // Fetch building/facility GeoJSON for map data layers
+  const { data: buildingsGeoJSON } = useBuildingsGeoJSON();
+  const { data: facilitiesGeoJSON } = useFacilitiesGeoJSON();
 
   // Derive a coordinate for the selected destination
   const selectedCoord = useCallback((): { lon: number; lat: number } | null => {
@@ -76,6 +84,58 @@ export function App() {
     setView(selectedItem ? "detail" : "search");
     setMobileOpen(true);
   }, [selectedItem]);
+
+  /** Handle building marker click on map — transition to detail view. */
+  const handleBuildingMapClick = useCallback(
+    (buildingId: number) => {
+      const item: SearchResultItem = {
+        entity_type: "building",
+        entity_id: buildingId,
+        label:
+          buildingsGeoJSON?.features.find(
+            (f) => f.properties?.id === buildingId,
+          )?.properties?.name ?? `Building ${buildingId}`,
+        label_secondary:
+          buildingsGeoJSON?.features.find(
+            (f) => f.properties?.id === buildingId,
+          )?.properties?.name_en ?? null,
+        building_name: null,
+        floor_level: null,
+        node_id: null,
+        score: 1,
+      };
+      setSelectedItem(item);
+      setView("detail");
+      setMobileOpen(true);
+    },
+    [buildingsGeoJSON],
+  );
+
+  /** Handle facility marker click on map — transition to detail view. */
+  const handleFacilityMapClick = useCallback(
+    (facilityId: number) => {
+      const feat = facilitiesGeoJSON?.features.find(
+        (f) => f.properties?.id === facilityId,
+      );
+      const item: SearchResultItem = {
+        entity_type: "facility",
+        entity_id: facilityId,
+        label:
+          feat?.properties?.label_en ??
+          feat?.properties?.display_name ??
+          `Facility ${facilityId}`,
+        label_secondary: feat?.properties?.label_vi ?? null,
+        building_name: null,
+        floor_level: null,
+        node_id: feat?.properties?.node_id ?? null,
+        score: 1,
+      };
+      setSelectedItem(item);
+      setView("detail");
+      setMobileOpen(true);
+    },
+    [facilitiesGeoJSON],
+  );
 
   return (
     <div className="app-layout">
@@ -136,7 +196,14 @@ export function App() {
         </aside>
 
         {/* Map View */}
-        <MapView route={routeData} selectedCoord={selectedCoord()} />
+        <MapView
+          route={routeData}
+          selectedCoord={selectedCoord()}
+          buildingsGeoJSON={buildingsGeoJSON}
+          facilitiesGeoJSON={facilitiesGeoJSON}
+          onBuildingClick={handleBuildingMapClick}
+          onFacilityClick={handleFacilityMapClick}
+        />
       </div>
     </div>
   );

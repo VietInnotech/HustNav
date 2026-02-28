@@ -1,30 +1,58 @@
 /**
  * MapView component using MapLibre GL JS.
  *
- * Renders the campus map centered on HUST with route overlay.
- * Uses vector tiles when available, otherwise falls back to OSM raster.
+ * Renders the campus map with an all-vector basemap:
+ *   Layer 1 — Protomaps OSM basemap (z0-15) via PMTiles
+ *   Layer 2 — Campus overlay (z16-18) via PMTiles
+ *   Layer 3 — Data overlays (buildings, facilities from API GeoJSON)
+ *   Layer 4 — Route / floor GeoJSON overlays
  */
 
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback, useEffect, useRef } from "react";
 
-import type { RouteResponse } from "../api";
-
-// HUST campus center (approximate)
-const HUST_CENTER: [number, number] = [105.8431, 21.0045];
-const DEFAULT_ZOOM = 16;
+import type { GeoJSONFeatureCollection, RouteResponse } from "../api";
+import {
+  DATA_LAYER,
+  DEFAULT_ZOOM,
+  HUST_CENTER,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  ROUTE_LAYER,
+  SOURCE,
+  buildMapStyle,
+  registerPMTilesProtocol,
+} from "../map";
 
 interface MapViewProps {
   route: RouteResponse | null;
   selectedCoord: { lon: number; lat: number } | null;
+  buildingsGeoJSON?: GeoJSONFeatureCollection | null;
+  facilitiesGeoJSON?: GeoJSONFeatureCollection | null;
   onMapClick?: (lngLat: { lng: number; lat: number }) => void;
+  /** Called when user clicks a building marker on the map. */
+  onBuildingClick?: (buildingId: number) => void;
+  /** Called when user clicks a facility marker on the map. */
+  onFacilityClick?: (facilityId: number) => void;
 }
 
-export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
+// Register PMTiles protocol once at module level.
+registerPMTilesProtocol();
+
+export function MapView({
+  route,
+  selectedCoord,
+  buildingsGeoJSON,
+  facilitiesGeoJSON,
+  onMapClick,
+  onBuildingClick,
+  onFacilityClick,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const mapLoadedRef = useRef(false);
 
   // Initialize map
   useEffect(() => {
@@ -32,32 +60,11 @@ export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: {
-        version: 8,
-        name: "HustNav Campus",
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          },
-        },
-        layers: [
-          {
-            id: "osm-tiles",
-            type: "raster",
-            source: "osm",
-            minzoom: 0,
-            maxzoom: 19,
-          },
-        ],
-      },
+      style: buildMapStyle("en"),
       center: HUST_CENTER,
       zoom: DEFAULT_ZOOM,
-      maxZoom: 20,
-      minZoom: 12,
+      maxZoom: MAX_ZOOM,
+      minZoom: MIN_ZOOM,
     });
 
     map.addControl(new maplibregl.NavigationControl(), "top-right");
@@ -70,14 +77,200 @@ export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
       onMapClick?.({ lng: e.lngLat.lng, lat: e.lngLat.lat });
     });
 
+    map.on("load", () => {
+      mapLoadedRef.current = true;
+    });
+
+    // Building marker click handler
+    map.on("click", DATA_LAYER.BUILDING_MARKERS, (e) => {
+      const feature = e.features?.[0];
+      if (feature?.properties?.id) {
+        e.originalEvent.stopPropagation();
+        onBuildingClick?.(feature.properties.id as number);
+      }
+    });
+
+    // Facility marker click handler
+    map.on("click", DATA_LAYER.FACILITY_MARKERS, (e) => {
+      const feature = e.features?.[0];
+      if (feature?.properties?.id) {
+        e.originalEvent.stopPropagation();
+        onFacilityClick?.(feature.properties.id as number);
+      }
+    });
+
+    // Cursor styling for interactive layers
+    for (const layerId of [
+      DATA_LAYER.BUILDING_MARKERS,
+      DATA_LAYER.FACILITY_MARKERS,
+    ]) {
+      map.on("mouseenter", layerId, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", layerId, () => {
+        map.getCanvas().style.cursor = "";
+      });
+    }
+
     mapRef.current = map;
 
     return () => {
       map.remove();
       mapRef.current = null;
+      mapLoadedRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ── Data layers (buildings, facilities) ────────────────────
+
+  const updateDataLayers = useCallback(
+    (
+      map: maplibregl.Map,
+      buildings: GeoJSONFeatureCollection | null | undefined,
+      facilities: GeoJSONFeatureCollection | null | undefined,
+    ) => {
+      // --- Buildings ---
+      if (buildings) {
+        const existingSrc = map.getSource(
+          SOURCE.BUILDINGS_DATA,
+        ) as maplibregl.GeoJSONSource | null;
+        if (existingSrc) {
+          existingSrc.setData(buildings as GeoJSON.GeoJSON);
+        } else {
+          map.addSource(SOURCE.BUILDINGS_DATA, {
+            type: "geojson",
+            data: buildings as GeoJSON.GeoJSON,
+          });
+          // Circle markers
+          map.addLayer({
+            id: DATA_LAYER.BUILDING_MARKERS,
+            type: "circle",
+            source: SOURCE.BUILDINGS_DATA,
+            minzoom: 15,
+            paint: {
+              "circle-radius": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                15,
+                4,
+                18,
+                8,
+              ],
+              "circle-color": "#1a237e",
+              "circle-stroke-color": "#ffffff",
+              "circle-stroke-width": 2,
+              "circle-opacity": 0.85,
+            },
+          });
+          // Labels
+          map.addLayer({
+            id: DATA_LAYER.BUILDING_LABELS,
+            type: "symbol",
+            source: SOURCE.BUILDINGS_DATA,
+            minzoom: 16,
+            layout: {
+              "text-field": [
+                "coalesce",
+                ["get", "code"],
+                ["get", "name_en"],
+                ["get", "name"],
+              ],
+              "text-size": 11,
+              "text-offset": [0, 1.5],
+              "text-anchor": "top",
+              "text-max-width": 8,
+              "text-allow-overlap": false,
+            },
+            paint: {
+              "text-color": "#1a237e",
+              "text-halo-color": "#ffffff",
+              "text-halo-width": 1.5,
+            },
+          });
+        }
+      }
+
+      // --- Facilities ---
+      if (facilities) {
+        const existingSrc = map.getSource(
+          SOURCE.FACILITIES_DATA,
+        ) as maplibregl.GeoJSONSource | null;
+        if (existingSrc) {
+          existingSrc.setData(facilities as GeoJSON.GeoJSON);
+        } else {
+          map.addSource(SOURCE.FACILITIES_DATA, {
+            type: "geojson",
+            data: facilities as GeoJSON.GeoJSON,
+          });
+          // Circle markers (green for facilities)
+          map.addLayer({
+            id: DATA_LAYER.FACILITY_MARKERS,
+            type: "circle",
+            source: SOURCE.FACILITIES_DATA,
+            minzoom: 15,
+            paint: {
+              "circle-radius": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                15,
+                3,
+                18,
+                6,
+              ],
+              "circle-color": "#388e3c",
+              "circle-stroke-color": "#ffffff",
+              "circle-stroke-width": 1.5,
+              "circle-opacity": 0.85,
+            },
+          });
+          // Labels
+          map.addLayer({
+            id: DATA_LAYER.FACILITY_LABELS,
+            type: "symbol",
+            source: SOURCE.FACILITIES_DATA,
+            minzoom: 16.5,
+            layout: {
+              "text-field": [
+                "coalesce",
+                ["get", "label_en"],
+                ["get", "label_vi"],
+                ["get", "display_name"],
+              ],
+              "text-size": 10,
+              "text-offset": [0, 1.3],
+              "text-anchor": "top",
+              "text-max-width": 7,
+              "text-allow-overlap": false,
+            },
+            paint: {
+              "text-color": "#2e7d32",
+              "text-halo-color": "#ffffff",
+              "text-halo-width": 1,
+            },
+          });
+        }
+      }
+    },
+    [],
+  );
+
+  // Apply data layers when GeoJSON data arrives
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const applyLayers = () =>
+      updateDataLayers(map, buildingsGeoJSON, facilitiesGeoJSON);
+
+    if (mapLoadedRef.current) {
+      applyLayers();
+    } else {
+      map.on("load", applyLayers);
+    }
+  }, [buildingsGeoJSON, facilitiesGeoJSON, updateDataLayers]);
 
   // Draw route overlay
   const drawRoute = useCallback(
@@ -115,16 +308,16 @@ export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
       const lastSeg = routeData.segments[routeData.segments.length - 1];
       const lastNode = lastSeg?.nodes[lastSeg.nodes.length - 1];
 
-      map.addSource("route", {
+      map.addSource(SOURCE.ROUTE, {
         type: "geojson",
         data: { type: "FeatureCollection", features },
       });
 
       // Outdoor segments — green dashed
       map.addLayer({
-        id: "route-outdoor",
+        id: ROUTE_LAYER.OUTDOOR,
         type: "line",
-        source: "route",
+        source: SOURCE.ROUTE,
         filter: ["==", ["get", "segment_type"], "outdoor"],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
@@ -136,9 +329,9 @@ export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
 
       // Indoor segments — blue solid
       map.addLayer({
-        id: "route-indoor",
+        id: ROUTE_LAYER.INDOOR,
         type: "line",
-        source: "route",
+        source: SOURCE.ROUTE,
         filter: ["==", ["get", "segment_type"], "indoor"],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
@@ -183,10 +376,10 @@ export function MapView({ route, selectedCoord, onMapClick }: MapViewProps) {
 
   // Clear route from map
   const clearRoute = (map: maplibregl.Map) => {
-    for (const layerId of ["route-outdoor", "route-indoor"]) {
+    for (const layerId of [ROUTE_LAYER.OUTDOOR, ROUTE_LAYER.INDOOR]) {
       if (map.getLayer(layerId)) map.removeLayer(layerId);
     }
-    if (map.getSource("route")) map.removeSource("route");
+    if (map.getSource(SOURCE.ROUTE)) map.removeSource(SOURCE.ROUTE);
 
     // Remove existing markers (except the selected coord marker)
     const markers = document.querySelectorAll(".maplibregl-marker");

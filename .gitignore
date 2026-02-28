@@ -33,5 +33,8 @@ data/staging/
 data/datasets/
 data/maps/
 
+# PMTiles basemap extract (regenerate with: make map-extract-basemap)
+web-app/public/tiles/basemap.pmtiles
+
 # Logs
 *.log

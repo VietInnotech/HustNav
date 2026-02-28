@@ -1,7 +1,10 @@
-"""Simple in-memory rate limiter middleware for public API.
+"""Simple in-memory rate limiter and cache header middleware for public API.
 
 Implements FR-10 baseline requirement: 60 requests/minute/IP for PoC.
 Uses a sliding-window counter per IP. No external dependencies (Redis, etc.).
+
+CacheHeaderMiddleware adds Cache-Control headers for stable entity endpoints
+so self-hosted reverse proxy can cache responses (FR-10).
 
 For production beyond PoC, replace with nginx-level or Redis-backed limiter.
 """
@@ -75,3 +78,55 @@ def _get_client_ip(request: Request) -> str:
     if forwarded:
         return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
+
+
+class CacheHeaderMiddleware(BaseHTTPMiddleware):
+    """Add Cache-Control headers to public API GET responses.
+
+    Stable entity list/detail endpoints (buildings, rooms, facilities)
+    get a short max-age so the reverse proxy can cache without per-request
+    backend hits. Dynamic endpoints (search, route) are uncached.
+
+    Args:
+        app: ASGI application.
+        stable_max_age: max-age seconds for stable endpoints (default: 300 = 5 min).
+        stable_paths: Path prefixes that should receive cache headers.
+    """
+
+    # Paths whose GET responses are safe to cache briefly
+    DEFAULT_STABLE_PATHS = (
+        "/api/v1/buildings",
+        "/api/v1/rooms",
+        "/api/v1/facilities",
+    )
+
+    def __init__(
+        self,
+        app: Callable,
+        stable_max_age: int = 300,
+        stable_paths: tuple[str, ...] | None = None,
+    ) -> None:
+        super().__init__(app)
+        self.stable_max_age = stable_max_age
+        self.stable_paths = stable_paths or self.DEFAULT_STABLE_PATHS
+
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        response: Response = await call_next(request)
+
+        # Only set headers on successful GET responses
+        if request.method != "GET" or response.status_code >= 400:
+            return response
+
+        path = request.url.path
+
+        # Stable entity data — cacheable by reverse proxy
+        if any(path.startswith(p) for p in self.stable_paths):
+            response.headers.setdefault(
+                "Cache-Control",
+                f"public, max-age={self.stable_max_age}, stale-while-revalidate=60",
+            )
+        # Dynamic endpoints (search, route, datasets) — no cache
+        elif path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+
+        return response

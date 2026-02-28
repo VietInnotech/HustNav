@@ -102,9 +102,10 @@ make map-package VERSION=<tag>                # PMTiles packaging to data/maps/<
    - Snap building entrances, parking, and kiosk node to the nearest outdoor path node.
    - Add indoor star topology per building (entrance → vertical transit → floor hallways → room nodes).
    - Highway weight multipliers bias routing away from busy roads toward footways/paths.
-5. Package map assets into two layers:
-   - Campus layer: shared campus style/tiles/sprites.
-   - Floor layer: per-building/per-floor map assets and metadata.
+5. Package map assets into three layers:
+   - Basemap layer: Protomaps OSM extract PMTiles (z0–15) for world/street context.
+   - Campus layer: hustmap campus PMTiles (z16–18) with campus-specific style layers.
+   - Floor layer: per-building/per-floor GeoJSON from API and metadata.
 6. Export dataset bundle with manifest/checksum for kiosk activation.
 7. Render route overlays on campus layer, then on selected floor layer for indoor segments.
 
@@ -124,7 +125,7 @@ Edge weights are **haversine distances in metres** multiplied by highway-type fa
 - Database/search: `PostgreSQL 16` + `PostGIS 3.4` + `pg_trgm` for geospatial + similarity search.
 - Edge/infrastructure: `Nginx` reverse proxy/cache + `Docker Compose` for local self-hosted environments.
 - Data tooling: `uv` for Python environment/tooling + repository `scripts/` for snapshot ingest, map import, and dataset packaging.
-- Map packaging: `PMTiles` format (with raw tile fallback during transition).
+- Map packaging: `PMTiles` format for both basemap and campus layers; floor detail via API GeoJSON.
 - Testing: `pytest`/`httpx` (backend), `JUnit` (Android), `Vitest` + `Playwright` (web).
 
 ## Boundary Rules

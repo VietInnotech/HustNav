@@ -137,6 +137,11 @@ body,
     bottom: 0;
     width: 100%;
     border-right: none;
+    max-height: 55vh;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    border-radius: 0 0 var(--radius) var(--radius);
   }
 
   .side-panel.collapsed {
@@ -510,6 +515,28 @@ body,
   .mobile-panel-toggle {
     display: block;
   }
+
+  /* Touch-friendly targets: minimum 44px as per WCAG 2.5.5 */
+  .search-result-item {
+    min-height: 48px;
+    padding: 14px 16px;
+  }
+
+  .detail-action {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .route-clear-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  .floor-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 0.95rem;
+  }
 }
 
 /* ── No route / error states ────────────────────────────────── */
@@ -545,4 +572,63 @@ body,
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ── Floor Selector ── */
+.floor-selector {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 8px 6px;
+}
+
+.floor-selector-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.floor-selector-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.floor-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.floor-btn:hover {
+  background: var(--color-background);
+  border-color: var(--color-primary-light);
+}
+
+.floor-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+  font-weight: 700;
 }

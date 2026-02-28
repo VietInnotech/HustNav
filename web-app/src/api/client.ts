@@ -195,3 +195,18 @@ export function calculateRoute(
 export function fetchDatasetManifest(): Promise<DatasetManifest> {
   return request<DatasetManifest>("/datasets/current");
 }
+
+// ── GeoJSON layers ─────────────────────────────────────────────
+
+export interface GeoJSONFeatureCollection {
+  type: "FeatureCollection";
+  features: GeoJSON.Feature[];
+}
+
+export function fetchBuildingsGeoJSON(): Promise<GeoJSONFeatureCollection> {
+  return request<GeoJSONFeatureCollection>("/buildings/geojson");
+}
+
+export function fetchFacilitiesGeoJSON(): Promise<GeoJSONFeatureCollection> {
+  return request<GeoJSONFeatureCollection>("/facilities/geojson");
+}

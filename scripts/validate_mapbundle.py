@@ -27,7 +27,9 @@ import jsonschema
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 log = logging.getLogger(__name__)
 
-CONTRACTS_DIR = Path("data/contracts/mapbundle-v1")
+# Resolve relative to repo root so the validator works regardless of cwd.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+CONTRACTS_DIR = _REPO_ROOT / "data" / "contracts" / "mapbundle-v1"
 
 REQUIRED_FILES = {
     "manifest.json": "manifest.schema.json",

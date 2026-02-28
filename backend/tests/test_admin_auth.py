@@ -31,7 +31,7 @@ class TestAdminAuth:
         response = client.get("/admin/ping")
         assert response.status_code in (401, 403)
 
-    @mock.patch.dict(os.environ, {"ADMIN_JWT_SECRET": "test-secret-key"})
+    @mock.patch.dict(os.environ, {"ADMIN_JWT_SECRET": "test-secret-key-for-auth-32bytes"})
     def test_admin_ping_with_valid_token(self) -> None:
         # Need to reimport to pick up patched env
         # Reload the module-level constant
@@ -39,7 +39,7 @@ class TestAdminAuth:
         from backend.app.auth import create_admin_token
 
         original_secret = auth_mod.ADMIN_JWT_SECRET
-        auth_mod.ADMIN_JWT_SECRET = "test-secret-key"
+        auth_mod.ADMIN_JWT_SECRET = "test-secret-key-for-auth-32bytes"
 
         try:
             token = create_admin_token("test-admin")

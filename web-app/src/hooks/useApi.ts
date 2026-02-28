@@ -13,9 +13,12 @@ import {
   calculateRoute,
   fetchBuilding,
   fetchBuildings,
+  fetchBuildingsGeoJSON,
+  fetchFacilitiesGeoJSON,
   searchDestinations,
   type BuildingDetail,
   type BuildingSummary,
+  type GeoJSONFeatureCollection,
   type RouteResponse,
   type SearchResponse,
 } from "../api";
@@ -55,5 +58,23 @@ export function useRoute() {
   >({
     mutationFn: ({ startNodeId, endNodeId }) =>
       calculateRoute(startNodeId, endNodeId),
+  });
+}
+
+/** GeoJSON FeatureCollection of all buildings with coordinates. */
+export function useBuildingsGeoJSON() {
+  return useQuery<GeoJSONFeatureCollection>({
+    queryKey: ["buildings-geojson"],
+    queryFn: fetchBuildingsGeoJSON,
+    staleTime: 10 * 60_000, // 10 min — static data
+  });
+}
+
+/** GeoJSON FeatureCollection of all facilities with coordinates. */
+export function useFacilitiesGeoJSON() {
+  return useQuery<GeoJSONFeatureCollection>({
+    queryKey: ["facilities-geojson"],
+    queryFn: fetchFacilitiesGeoJSON,
+    staleTime: 10 * 60_000,
   });
 }

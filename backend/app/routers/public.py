@@ -14,8 +14,11 @@ Implements:
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import desc, select
+import hashlib
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import JSONResponse
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.dependencies import get_db
@@ -60,6 +63,43 @@ def list_buildings(
         stmt = stmt.where(Building.type == type)
     buildings = db.execute(stmt).scalars().all()
     return [BuildingSummary.model_validate(b) for b in buildings]
+
+
+@router.get("/buildings/geojson")
+def buildings_geojson(db: Session = Depends(get_db)) -> JSONResponse:
+    """Return all buildings with coordinates as a GeoJSON FeatureCollection.
+
+    Used by the web map to render interactive building markers.
+    Only includes buildings that have valid coordinates.
+    """
+    buildings = db.execute(select(Building).order_by(Building.name)).scalars().all()
+    features = []
+    for b in buildings:
+        if b.coordinate_lat is None or b.coordinate_lon is None:
+            continue
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [b.coordinate_lon, b.coordinate_lat],
+                },
+                "properties": {
+                    "id": b.id,
+                    "name": b.name,
+                    "code": b.code,
+                    "name_vi": b.name_vi,
+                    "name_en": b.name_en,
+                    "display_name": b.display_name,
+                    "type": b.type,
+                    "total_floor": b.total_floor,
+                },
+            }
+        )
+    return JSONResponse(
+        content={"type": "FeatureCollection", "features": features},
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 
 @router.get("/buildings/{building_id}", response_model=BuildingDetail)
@@ -122,6 +162,42 @@ def list_facilities(
         stmt = stmt.where(Facility.type == type)
     facilities = db.execute(stmt).scalars().all()
     return [FacilityResponse.model_validate(f) for f in facilities]
+
+
+@router.get("/facilities/geojson")
+def facilities_geojson(db: Session = Depends(get_db)) -> JSONResponse:
+    """Return all facilities with coordinates as a GeoJSON FeatureCollection.
+
+    Used by the web map to render interactive facility markers.
+    Only includes facilities that have valid coordinates.
+    """
+    facilities = db.execute(select(Facility).order_by(Facility.type)).scalars().all()
+    features = []
+    for f in facilities:
+        if f.coordinate_lat is None or f.coordinate_lon is None:
+            continue
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [f.coordinate_lon, f.coordinate_lat],
+                },
+                "properties": {
+                    "id": f.id,
+                    "type": f.type,
+                    "label_vi": f.label_vi,
+                    "label_en": f.label_en,
+                    "display_name": f.display_name,
+                    "open_hours": f.open_hours,
+                    "node_id": f.node_id,
+                },
+            }
+        )
+    return JSONResponse(
+        content={"type": "FeatureCollection", "features": features},
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 
 @router.get("/facilities/{facility_id}", response_model=FacilityResponse)
@@ -247,10 +323,14 @@ def calculate_route(
 
 
 @router.get("/datasets/current", response_model=DatasetManifestResponse)
-def get_current_dataset(db: Session = Depends(get_db)) -> DatasetManifestResponse:
+def get_current_dataset(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> JSONResponse:
     """Return the latest dataset version for kiosk sync checks (FR-07).
 
-    Supports ETag-based conditional requests e.g. for kiosk manifest polling.
+    Supports ETag / If-None-Match conditional requests so kiosk manifest
+    polling returns 304 Not Modified when no new version exists.
     """
     latest = db.execute(
         select(DataVersion).order_by(desc(DataVersion.created_at)).limit(1)
@@ -260,9 +340,26 @@ def get_current_dataset(db: Session = Depends(get_db)) -> DatasetManifestRespons
             status_code=status.HTTP_404_NOT_FOUND,
             detail="No dataset version published yet",
         )
-    return DatasetManifestResponse(
+
+    # ETag is a hash of version + checksum (stable, unique per publish)
+    etag_raw = f"{latest.version}:{latest.checksum}"
+    etag = f'"{hashlib.sha256(etag_raw.encode()).hexdigest()[:16]}"'
+
+    # Check If-None-Match
+    if_none_match = request.headers.get("if-none-match")
+    if if_none_match and if_none_match == etag:
+        return JSONResponse(status_code=304, content=None, headers={"ETag": etag})
+
+    body = DatasetManifestResponse(
         version=latest.version,
         checksum=latest.checksum,
         created_at=latest.created_at,
         notes=latest.notes,
+    )
+    return JSONResponse(
+        content=body.model_dump(mode="json"),
+        headers={
+            "ETag": etag,
+            "Cache-Control": "no-cache",  # must revalidate, but may store
+        },
     )

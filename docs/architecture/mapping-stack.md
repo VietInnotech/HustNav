@@ -52,6 +52,54 @@ This document defines the standardized mapping stack for HustNav PoC v2.
 - Processing: Python scripts + SQLAlchemy/Alembic pipeline.
 - Rendering targets: MapLibre clients (Android + web).
 
+## Basemap Architecture
+
+HustNav uses an **all-vector** basemap approach with three map layers:
+
+### Layer Model
+
+| Layer             | Source                | Zoom      | Format        | Purpose                           |
+| ----------------- | --------------------- | --------- | ------------- | --------------------------------- |
+| 1. World basemap  | Protomaps OSM extract | z0–15     | PMTiles (MVT) | Street context, terrain, labels   |
+| 2. Campus overlay | hustmap campus tiles  | z16–18    | PMTiles (MVT) | Buildings, paths, campus POI      |
+| 3. Floor detail   | Backend API           | on-demand | GeoJSON       | Per-floor rooms, hallways, routes |
+
+### Protomaps Basemap
+
+- Source data: OpenStreetMap (ODbL licensed).
+- Format: PMTiles v3 archive containing MVT vector tiles.
+- Extract scope: HUST campus bounding box (~10-20 MB).
+- Extract tool: `pmtiles extract` from planet/region file.
+- Stored at: `data/maps/basemap.pmtiles`.
+- Styling: `@protomaps/basemaps` npm package — provides pre-built MapLibre style layers.
+  - Flavor options: `light`, `dark`, `white`, `grayscale`, `black`.
+  - Bilingual labels via `lang` option (e.g., `labelLang: "vi"`).
+
+### Self-Hosted Assets
+
+- **Font PBFs**: Noto Sans glyphs from `protomaps/basemaps-assets`, served from `web-app/public/fonts/`.
+- **Sprite sheets**: Per-flavor sprites from `protomaps/basemaps-assets`, served from `web-app/public/sprites/`.
+- No external CDN or tile server dependency at runtime.
+
+### PMTiles Protocol (Client-Side)
+
+- The `pmtiles` JS library registers a custom MapLibre protocol (`pmtiles://`).
+- Tile requests are translated to HTTP Range Requests against static `.pmtiles` files.
+- Files can be served from any static HTTP server (nginx, S3, local dev server).
+- Zero tile-server infrastructure required.
+
+### Floor GeoJSON Overlay
+
+- Floor geometry (rooms, hallways, furniture) fetched from `GET /api/v1/floors/{id}/geojson`.
+- Route segments projected onto selected floor added as transient GeoJSON source.
+- Floor switcher component controls visibility of per-floor layers.
+
+### References
+
+- Protomaps basemaps: <https://docs.protomaps.com/basemaps/>
+- `@protomaps/basemaps` package: <https://www.npmjs.com/package/@protomaps/basemaps>
+- PMTiles extract guide: <https://docs.protomaps.com/pmtiles/cli>
+
 ## Operational Defaults
 
 - Tile-first graph extraction; seed fallback only when tile network is empty.

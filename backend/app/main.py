@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.middleware import RateLimitMiddleware
+from backend.app.middleware import CacheHeaderMiddleware, RateLimitMiddleware
 from backend.app.routers import admin, health, public
 
 
@@ -71,6 +71,10 @@ def create_app(
             window_seconds=60,
             path_prefix="/api/",
         )
+
+    # Cache headers for stable entity endpoints (FR-10 caching).
+    cache_max_age = int(os.getenv("CACHE_STABLE_MAX_AGE", "300"))
+    app.add_middleware(CacheHeaderMiddleware, stable_max_age=cache_max_age)
 
     # Always include health/meta routes.
     app.include_router(health.router)

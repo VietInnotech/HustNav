@@ -24,7 +24,7 @@ services:
     environment:
       APP_MODE: private
       DATABASE_URL: postgresql://hustnav:hustnav@postgres:5432/hustnav
-      ADMIN_SECRET: hustnav-admin-secret-change-me
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:-hustnav-admin-secret-change-me}
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,11 +51,13 @@ services:
       DB_DATABASE: hustnav
       DB_USER: hustnav
       DB_PASSWORD: hustnav
-      KEY: hustnav-directus-key-change-me
-      SECRET: hustnav-directus-secret-change-me
-      ADMIN_EMAIL: admin@hustnav.local
-      ADMIN_PASSWORD: hustnav-admin
+      KEY: ${DIRECTUS_KEY:-hustnav-directus-key-change-me}
+      SECRET: ${DIRECTUS_SECRET:-hustnav-directus-secret-change-me}
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-admin@hustnav.local}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:-hustnav-admin}
       PUBLIC_URL: http://admin.hustnav.local
+      # Token for Directus Flows to call backend-private admin endpoints
+      ADMIN_JWT_TOKEN: ${ADMIN_JWT_TOKEN:-}
     volumes:
       - directus_uploads:/directus/uploads
     depends_on:

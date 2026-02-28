@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from geoalchemy2 import Geometry
 from sqlalchemy import Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +20,9 @@ class Facility(Base, TimestampMixin):
     coordinate_lat: Mapped[float | None] = mapped_column(Float, nullable=True)
     coordinate_lon: Mapped[float | None] = mapped_column(Float, nullable=True)
     open_hours: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    # PostGIS geometry — populated from coordinate_lat/lon by migration.
+    geom = mapped_column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
 
     # FK to navigation graph node (set after graph generation)
     node_id: Mapped[int | None] = mapped_column(

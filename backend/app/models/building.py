@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from geoalchemy2 import Geometry
 from sqlalchemy import Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,6 +23,9 @@ class Building(Base, TimestampMixin):
     coordinate_lon: Mapped[float | None] = mapped_column(Float, nullable=True)
     total_floor: Mapped[int | None] = mapped_column(Integer, nullable=True)
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    # PostGIS geometry — populated from coordinate_lat/lon by migration.
+    geom = mapped_column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
 
     # Source ID from hustmap for traceability
     source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, unique=True)

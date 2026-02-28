@@ -8,6 +8,7 @@ from backend.app.models.facility import Facility
 from backend.app.models.floor import Floor
 from backend.app.models.node import Node
 from backend.app.models.room import Room
+from backend.app.models.setting import Setting
 
 __all__ = [
     "Base",
@@ -18,4 +19,5 @@ __all__ = [
     "Floor",
     "Node",
     "Room",
+    "Setting",
 ]

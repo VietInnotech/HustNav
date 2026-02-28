@@ -6,13 +6,38 @@ require a running PostgreSQL instance.
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
+from geoalchemy2 import Geometry
 from sqlalchemy import create_engine, event
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import Session
 
 from backend.app.models import Building, Edge, Facility, Floor, Node, Room
 from backend.app.models.base import Base
 from backend.app.models.node import GraphType
+
+# ── SQLite compatibility for GeoAlchemy2 ──────────────────────────
+#
+# GeoAlchemy2 Geometry columns require SpatiaLite extension on SQLite for:
+#   1. DDL: CREATE TABLE with geometry(POINT,4326) column type
+#   2. DML: INSERT with GeomFromEWKT() bind expression
+#   3. Admin: RecoverGeometryColumn() table registration
+#
+# Since tests use SQLite without SpatiaLite (for speed and portability),
+# we override all three pathways.
+
+
+@compiles(Geometry, "sqlite")
+def _compile_geometry_sqlite(type_, compiler, **kw):
+    """Compile Geometry as TEXT for SQLite DDL."""
+    return "TEXT"
+
+
+def _noop(*_args, **_kwargs):
+    """No-op replacement for GeoAlchemy2 DDL handlers on SQLite."""
+
 
 # ── Engine and session fixtures ────────────────────────────────────
 
@@ -33,8 +58,29 @@ def engine():
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
-    Base.metadata.create_all(eng)
+    # Temporarily neutralize Geometry bind_expression and column_expression
+    # so INSERT/SELECT don't call GeomFromEWKT() or ST_AsEWKB().
+    _orig_bind = Geometry.bind_expression
+    _orig_col = Geometry.column_expression
+    Geometry.bind_expression = lambda self, bindvalue: bindvalue
+    Geometry.column_expression = lambda self, col: col
+
+    # Patch GeoAlchemy2 SQLite dialect to skip SpatiaLite-dependent DDL.
+    _ga2_sqlite = "geoalchemy2.admin.dialects.sqlite"
+    with (
+        patch(f"{_ga2_sqlite}.before_create", _noop),
+        patch(f"{_ga2_sqlite}.after_create", _noop),
+        patch(f"{_ga2_sqlite}.before_drop", _noop),
+        patch(f"{_ga2_sqlite}.after_drop", _noop),
+        patch(f"{_ga2_sqlite}.reflect_geometry_column", _noop),
+    ):
+        Base.metadata.create_all(eng)
+
     yield eng
+
+    # Restore original Geometry behavior.
+    Geometry.bind_expression = _orig_bind
+    Geometry.column_expression = _orig_col
     eng.dispose()
 
 

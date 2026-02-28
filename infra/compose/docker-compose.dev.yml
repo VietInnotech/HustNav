@@ -17,5 +17,29 @@ services:
       retries: 5
     restart: unless-stopped
 
+  directus:
+    image: directus/directus:11
+    environment:
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: hustnav
+      DB_USER: hustnav
+      DB_PASSWORD: hustnav
+      KEY: hustnav-directus-dev-key
+      SECRET: hustnav-directus-dev-secret
+      ADMIN_EMAIL: admin@hustnav.local
+      ADMIN_PASSWORD: hustnav-admin
+      PUBLIC_URL: http://localhost:8055
+    ports:
+      - "8055:8055"
+    volumes:
+      - directus_dev_uploads:/directus/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres_dev_data:
+  directus_dev_uploads:

@@ -187,3 +187,145 @@ class DatasetManifestResponse(BaseModel):
     checksum: str
     created_at: datetime
     notes: str | None = None
+
+
+# ── Admin Operations ────────────────────────────────────────────
+
+
+class ImportRequest(BaseModel):
+    """Request body for import trigger."""
+
+    source_path: str = Field(
+        ..., description="Path to MapBundle or hustmap snapshot directory"
+    )
+    adapter: str = Field(
+        default="hustmap",
+        description="Source adapter: 'custom' or 'hustmap'",
+    )
+    dry_run: bool = Field(
+        default=False,
+        description="If true, validate only without committing",
+    )
+
+
+class ImportResponse(BaseModel):
+    """Result of import operation."""
+
+    status: str = Field(..., description="activated | dry_run | error")
+    counts: dict[str, int] = Field(default_factory=dict)
+    errors: list[str] = Field(default_factory=list)
+
+
+class GraphGenerateRequest(BaseModel):
+    """Request body for graph generation trigger."""
+
+    tile_dir: str = Field(
+        default="data/hustmap/raw/latest/tiles",
+        description="Directory containing source tiles",
+    )
+    zoom: int = Field(default=16, description="Tile zoom level")
+    kiosk_lat: float = Field(default=21.0036, description="Kiosk origin lat")
+    kiosk_lon: float = Field(default=105.8431, description="Kiosk origin lon")
+    snap_radius: float = Field(default=5.0, description="Node merge radius (m)")
+
+
+class GraphGenerateResponse(BaseModel):
+    """Result of graph generation."""
+
+    status: str
+    total_nodes: int = 0
+    total_edges: int = 0
+    details: dict = Field(default_factory=dict)
+
+
+class GraphValidateResponse(BaseModel):
+    """Result of graph validation."""
+
+    status: str
+    errors: int = 0
+    warnings: int = 0
+    nodes: int = 0
+    edges: int = 0
+    checks: dict = Field(default_factory=dict)
+
+
+class DatasetBuildRequest(BaseModel):
+    """Request body for dataset build trigger."""
+
+    version: str | None = Field(
+        default=None,
+        description="Version tag (auto-generated if omitted)",
+    )
+    source_provider: str | None = Field(
+        default=None, description="Source provider name"
+    )
+    source_version: str | None = Field(
+        default=None, description="Source version identifier"
+    )
+
+
+class DatasetBuildResponse(BaseModel):
+    """Result of dataset build."""
+
+    status: str
+    version: str
+    output_dir: str
+    counts: dict[str, int] = Field(default_factory=dict)
+
+
+class DatasetPublishRequest(BaseModel):
+    """Request body for dataset publish."""
+
+    version: str = Field(
+        ..., description="Version tag to publish (must exist in data/datasets/)"
+    )
+
+
+class DatasetPublishResponse(BaseModel):
+    """Result of dataset publish."""
+
+    status: str
+    version: str
+    message: str = ""
+
+
+class DatasetVersionResponse(BaseModel):
+    """Dataset version info from DB."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    version: str
+    checksum: str
+    created_at: datetime
+    notes: str | None = None
+
+
+class DatasetStatusResponse(BaseModel):
+    """Current dataset status overview."""
+
+    current_version: str | None = None
+    current_checksum: str | None = None
+    last_known_good: str | None = None
+    versions: list[DatasetVersionResponse] = Field(default_factory=list)
+
+
+# ── Settings ────────────────────────────────────────────────────
+
+
+class SettingResponse(BaseModel):
+    """A single key-value setting."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    value: str
+    description: str | None = None
+
+
+class SettingUpdateRequest(BaseModel):
+    """Request to set one or more settings."""
+
+    settings: dict[str, str] = Field(
+        ..., description="Map of setting keys to new values"
+    )

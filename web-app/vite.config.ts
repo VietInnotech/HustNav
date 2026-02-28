@@ -3,6 +3,11 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./src/test-setup.ts"],
+  },
   build: {
     // MapLibre GL is ~800 kB minified — expected; suppress the noise.
     chunkSizeWarningLimit: 900,

@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 
 import { App } from "./App";
 import { I18nProvider } from "./i18n";
+import { initWebVitals } from "./vitals";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,3 +24,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+// Measure Core Web Vitals (NFR-01: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1)
+initWebVitals();
