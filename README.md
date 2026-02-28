@@ -66,12 +66,14 @@ Campus navigation platform for HUST with two user channels:
 
 ## Status
 
-Phase A (Data & Routing Foundation) and Phase E (Public Read-Only API) are complete.
+Phase A (Data & Routing Foundation), Phase E (Public Read-Only API), and Phase F (Public Web App) are substantially complete.
 
 Backend provides **9** public read-only endpoints (`/api/v1/buildings`, `/api/v1/rooms`,
 `/api/v1/facilities`, `/api/v1/search`, `/api/v1/route`, `/api/v1/datasets/current`)
-with Dijkstra routing and bilingual search.
+with Dijkstra routing and bilingual search. Rate limiting (60 req/min/IP) and
+`APP_MODE`-gated route exposure are active.
 
-**138** automated tests passing (~5 s), SQLite in-memory fixtures.
+Web app provides the full **search → select → route** flow with MapLibre GL JS map,
+bilingual Vietnamese/English UI (Invariant 3/4), and Dockerized production build.
 
-See `docs/README.md` for full delivery status.
+**138** backend + **3** web automated tests passing. See `docs/README.md` for full delivery status.

@@ -1,23 +1,143 @@
-const labels = {
-  vi: {
-    title: "HustNav Web",
-    subtitle: "Bản dựng khởi tạo cho giao diện công khai",
-    status: "Sẵn sàng kết nối API đọc",
-  },
-  en: {
-    title: "HustNav Web",
-    subtitle: "Bootstrap build for the public web client",
-    status: "Ready to integrate read-only API",
-  },
-} as const;
+/**
+ * HustNav Web App — Main application component.
+ *
+ * Implements the public web navigation experience (FR-09):
+ *   Search → Select → Route → Map display
+ *
+ * Bilingual UI with Vietnamese default (Invariant 3).
+ */
+
+import { useCallback, useState } from "react";
+import type { RouteResponse, SearchResultItem } from "./api";
+import { DetailPanel, MapView, RoutePanel, SearchBar } from "./components";
+import { useRoute } from "./hooks/useApi";
+import { useI18n } from "./i18n";
+
+import "./styles.css";
+
+/** Kiosk origin node — used as default start for web route preview.
+ *  This should match the configured kiosk start node in the dataset. */
+const DEFAULT_START_NODE_ID = 1;
+
+type ViewState = "search" | "detail" | "route";
 
 export function App() {
+  const { t, toggleLang } = useI18n();
+
+  const [view, setView] = useState<ViewState>("search");
+  const [selectedItem, setSelectedItem] = useState<SearchResultItem | null>(
+    null,
+  );
+  const [routeData, setRouteData] = useState<RouteResponse | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(true);
+
+  const routeMutation = useRoute();
+
+  // Derive a coordinate for the selected destination
+  const selectedCoord = useCallback((): { lon: number; lat: number } | null => {
+    if (!routeData) return null;
+    // Use the last node of the last segment as destination coordinate
+    const lastSeg = routeData.segments[routeData.segments.length - 1];
+    const lastNode = lastSeg?.nodes[lastSeg.nodes.length - 1];
+    if (lastNode) return { lon: lastNode.x, lat: lastNode.y };
+    return null;
+  }, [routeData]);
+
+  const handleSearchSelect = useCallback((item: SearchResultItem) => {
+    setSelectedItem(item);
+    setView("detail");
+  }, []);
+
+  const handleBackToSearch = useCallback(() => {
+    setSelectedItem(null);
+    setView("search");
+  }, []);
+
+  const handleRouteRequest = useCallback(
+    async (destinationNodeId: number) => {
+      try {
+        const result = await routeMutation.mutateAsync({
+          startNodeId: DEFAULT_START_NODE_ID,
+          endNodeId: destinationNodeId,
+        });
+        setRouteData(result);
+        setView("route");
+        // On mobile, collapse panel to show map
+        setMobileOpen(false);
+      } catch {
+        // Error is captured by mutation state
+      }
+    },
+    [routeMutation],
+  );
+
+  const handleClearRoute = useCallback(() => {
+    setRouteData(null);
+    setView(selectedItem ? "detail" : "search");
+    setMobileOpen(true);
+  }, [selectedItem]);
+
   return (
-    <main style={{ fontFamily: "sans-serif", padding: "2rem", lineHeight: 1.4 }}>
-      <h1>{labels.vi.title}</h1>
-      <p>{labels.vi.subtitle}</p>
-      <p>{labels.en.subtitle}</p>
-      <small>{labels.vi.status}</small>
-    </main>
+    <div className="app-layout">
+      {/* Header */}
+      <header className="app-header">
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <h1>{t("app.title")}</h1>
+          <span className="app-header-subtitle">{t("app.subtitle")}</span>
+        </div>
+        <button className="lang-toggle" onClick={toggleLang}>
+          {t("lang.toggle")}
+        </button>
+      </header>
+
+      {/* Body: Side Panel + Map */}
+      <div className="app-body">
+        {/* Mobile toggle button */}
+        <button
+          className="mobile-panel-toggle"
+          onClick={() => setMobileOpen(!mobileOpen)}
+        >
+          {mobileOpen ? "☰ Map" : "☰ Search"}
+        </button>
+
+        {/* Side Panel */}
+        <aside className={`side-panel ${!mobileOpen ? "collapsed" : ""}`}>
+          {view === "search" && <SearchBar onSelect={handleSearchSelect} />}
+
+          {view === "detail" && selectedItem && (
+            <DetailPanel
+              item={selectedItem}
+              onBack={handleBackToSearch}
+              onRoute={handleRouteRequest}
+            />
+          )}
+
+          {view === "route" && routeData && (
+            <RoutePanel route={routeData} onClear={handleClearRoute} />
+          )}
+
+          {/* Route error state */}
+          {view === "detail" && routeMutation.isError && (
+            <div className="error-state" style={{ padding: 16 }}>
+              <p>{t("route.no_route")}</p>
+              <p style={{ fontSize: "0.8rem", marginTop: 8 }}>
+                {routeMutation.error?.message}
+              </p>
+            </div>
+          )}
+
+          {/* Route loading */}
+          {routeMutation.isPending && (
+            <div className="empty-state">
+              <span className="loading-spinner" />
+              <p style={{ marginTop: 8 }}>{t("route.calculate")}…</p>
+            </div>
+          )}
+        </aside>
+
+        {/* Map View */}
+        <MapView route={routeData} selectedCoord={selectedCoord()} />
+      </div>
+    </div>
   );
 }

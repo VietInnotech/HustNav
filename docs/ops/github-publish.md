@@ -15,9 +15,11 @@ git commit -m "chore: bootstrap hustnav build scaffolding and docs"
 ```
 
 ## 3. Create GitHub Repository
+
 - Create an empty repository on GitHub (no README/license/gitignore templates).
 
 ## 4. Connect Remote and Push
+
 Replace `<YOUR_REPO_URL>`:
 
 ```bash
@@ -26,6 +28,7 @@ git push -u origin main
 ```
 
 ## 5. Verify CI
+
 - Open GitHub Actions and confirm workflow `ci` passes:
   - backend tests
   - web-app tests/build

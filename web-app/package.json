@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "@tanstack/react-query": "^5.62.0",
+    "maplibre-gl": "^4.7.1",
+    "pmtiles": "^4.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.12",

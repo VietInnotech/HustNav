@@ -10,24 +10,36 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ../scripts/init-pg.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hustnav"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
 
   backend-private:
-    image: hustnav/backend:dev
+    build:
+      context: ../../
+      dockerfile: backend/Dockerfile
     environment:
       APP_MODE: private
       DATABASE_URL: postgresql://hustnav:hustnav@postgres:5432/hustnav
+      ADMIN_SECRET: hustnav-admin-secret-change-me
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   backend-public:
-    image: hustnav/backend:dev
+    build:
+      context: ../../
+      dockerfile: backend/Dockerfile
     environment:
       APP_MODE: public
       DATABASE_URL: postgresql://hustnav:hustnav@postgres:5432/hustnav
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   directus:
@@ -47,13 +59,14 @@ services:
     volumes:
       - directus_uploads:/directus/uploads
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   web-app:
-    image: hustnav/web-app:dev
-    environment:
-      PUBLIC_API_BASE_URL: http://backend-public:8000
+    build:
+      context: ../../web-app
+      dockerfile: Dockerfile
     depends_on:
       - backend-public
     restart: unless-stopped

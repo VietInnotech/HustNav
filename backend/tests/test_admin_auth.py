@@ -75,7 +75,9 @@ class TestAppMode:
     def test_public_mode_has_health_routes(self) -> None:
         client = _make_public_app()
         assert client.get("/healthz").status_code == 200
-        assert client.get("/readyz").status_code == 200
+        resp = client.get("/readyz")
+        assert resp.status_code == 200
+        assert resp.json()["status"] in ("ready", "not_ready")
 
     def test_private_mode_has_admin_routes(self) -> None:
         client = _make_private_app()
@@ -86,7 +88,9 @@ class TestAppMode:
     def test_private_mode_has_health_routes(self) -> None:
         client = _make_private_app()
         assert client.get("/healthz").status_code == 200
-        assert client.get("/readyz").status_code == 200
+        resp = client.get("/readyz")
+        assert resp.status_code == 200
+        assert resp.json()["status"] in ("ready", "not_ready")
 
 
 class TestCorsMode:

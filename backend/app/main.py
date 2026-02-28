@@ -15,6 +15,7 @@ from collections.abc import Iterable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.middleware import RateLimitMiddleware
 from backend.app.routers import admin, health, public
 
 
@@ -59,6 +60,16 @@ def create_app(
             allow_credentials=mode != "public",
             allow_methods=allowed_methods,
             allow_headers=["*"],
+        )
+
+    # Rate limiting for public API surface (FR-10: 60 req/min/IP).
+    if mode == "public":
+        rate_limit = int(os.getenv("RATE_LIMIT_RPM", "60"))
+        app.add_middleware(
+            RateLimitMiddleware,
+            rate_limit=rate_limit,
+            window_seconds=60,
+            path_prefix="/api/",
         )
 
     # Always include health/meta routes.

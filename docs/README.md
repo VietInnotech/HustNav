@@ -21,17 +21,17 @@ Current baseline policy:
 - local-only hosting for current testing
 - bilingual UI without runtime auto-translation fallback
 
-## Delivery Status (as of 2026-03-01)
+## Delivery Status (as of 2026-02-28)
 
-| Phase                               | Status                     | Notes                                                          |
-| ----------------------------------- | -------------------------- | -------------------------------------------------------------- |
-| Phase A — Data & Routing Foundation | **Complete**               | Schema, seed, graph, validator, tests, dataset export all done |
-| Phase B — Private Backend & Admin   | Not started                |                                                                |
-| Phase C — Kiosk Offline Navigation  | Not started                |                                                                |
-| Phase D — Sync Hardening & Ops      | Not started                |                                                                |
-| Phase E — Public Read-Only API      | **Substantially complete** | 9 endpoints, search + routing services, schemas, tests         |
-| Phase F — Public Web App            | Not started                |                                                                |
-| Phase G — Pilot Hardening           | Not started                |                                                                |
+| Phase                               | Status                     | Notes                                                                                   |
+| ----------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| Phase A — Data & Routing Foundation | **Complete**               | Schema, seed, graph, validator, tests, dataset export all done                          |
+| Phase B — Private Backend & Admin   | Not started                |                                                                                         |
+| Phase C — Kiosk Offline Navigation  | Not started                |                                                                                         |
+| Phase D — Sync Hardening & Ops      | Not started                |                                                                                         |
+| Phase E — Public Read-Only API      | **Substantially complete** | 9 endpoints, search + routing services, schemas, tests                                  |
+| Phase F — Public Web App            | **Substantially complete** | React 19 + MapLibre GL JS app with search→detail→route flow, bilingual i18n, Dockerized |
+| Phase G — Pilot Hardening           | Not started                |                                                                                         |
 
 ### Phase A Results
 
@@ -47,5 +47,15 @@ Current baseline policy:
 - **Routing service**: Dijkstra shortest-path with outdoor/indoor route segmentation by floor/building
 - **Search service**: Bilingual ILIKE search with relevance scoring (exact → prefix → contains)
 - **14** Pydantic v2 response schemas
-- Rate-limit and CORS policies not yet active (deferred to deployment hardening)
-- **138** automated tests passing (~5 s), SQLite in-memory fixtures
+- Rate-limit middleware active when `APP_MODE=public` (60 req/min/IP, configurable via `RATE_LIMIT_RPM`)
+- CORS active when `CORS_ORIGINS` env var is set
+- **138** automated tests passing (~3 s), SQLite in-memory fixtures
+
+### Phase F Results
+
+- Public web app: React 19, Vite 7, TypeScript, MapLibre GL JS 4.7.1, TanStack Query v5
+- Full **search → select → route** flow (FR-09)
+- Bilingual UI (Vietnamese default + English toggle, Invariant 3), no auto-translation fallback (Invariant 4)
+- MapView with outdoor (green dashed) and indoor (blue solid) route overlays
+- Dockerized with multi-stage Bun builder + nginx:1.27-alpine server
+- **3** web tests passing, production build succeeds
