@@ -5,8 +5,9 @@
 Private plane (LAN/VPN):
 
 - Backend admin/write services
-- Admin web panel
-- PostgreSQL
+- Directus admin panel (self-hosted)
+- QGIS → PostGIS spatial editing
+- PostgreSQL + PostGIS
 - Dataset exporter and kiosk sync service
 
 Public plane (internet-facing):
@@ -155,17 +156,17 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 
 ### Endpoint Inventory
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET | `/api/v1/buildings` | List buildings (optional `name` / `code` filter) |
-| GET | `/api/v1/buildings/{id}` | Building detail with floor list |
-| GET | `/api/v1/rooms` | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
-| GET | `/api/v1/rooms/{id}` | Room detail |
-| GET | `/api/v1/facilities` | List facilities (optional `type` filter) |
-| GET | `/api/v1/facilities/{id}` | Facility detail |
-| GET | `/api/v1/search?q=` | Bilingual ranked search across buildings, rooms, facilities |
-| POST | `/api/v1/route` | Dijkstra shortest-path with outdoor/indoor segment split |
-| GET | `/api/v1/datasets/current` | Current dataset manifest (version, checksum, counts) |
+| Method | Path                       | Description                                                           |
+| ------ | -------------------------- | --------------------------------------------------------------------- |
+| GET    | `/api/v1/buildings`        | List buildings (optional `name` / `code` filter)                      |
+| GET    | `/api/v1/buildings/{id}`   | Building detail with floor list                                       |
+| GET    | `/api/v1/rooms`            | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET    | `/api/v1/rooms/{id}`       | Room detail                                                           |
+| GET    | `/api/v1/facilities`       | List facilities (optional `type` filter)                              |
+| GET    | `/api/v1/facilities/{id}`  | Facility detail                                                       |
+| GET    | `/api/v1/search?q=`        | Bilingual ranked search across buildings, rooms, facilities           |
+| POST   | `/api/v1/route`            | Dijkstra shortest-path with outdoor/indoor segment split              |
+| GET    | `/api/v1/datasets/current` | Current dataset manifest (version, checksum, counts)                  |
 
 ### Architecture Notes
 
@@ -189,11 +190,11 @@ If no path exists, the response returns HTTP 200 with `{ "error": "no_route_foun
 
 Results are ranked by best match across `name`, `name_vi`, `name_en`, `code` fields:
 
-| Match type | Score |
-| ---------- | ----- |
-| Exact (case-insensitive) | 100 |
-| Starts-with | 80 |
-| Contains | 60 |
+| Match type               | Score |
+| ------------------------ | ----- |
+| Exact (case-insensitive) | 100   |
+| Starts-with              | 80    |
+| Contains                 | 60    |
 
 ## Graph Validator Checks (Reference)
 

@@ -1,9 +1,9 @@
 PYTHON ?= .venv/bin/python
 DEV_COMPOSE := docker compose -f infra/compose/docker-compose.dev.yml -p hustnav-dev
 
-.PHONY: help setup backend-test backend-run web-install web-build web-test admin-install admin-build admin-test check \
+.PHONY: help setup backend-test backend-run web-install web-build web-test check \
         db-up db-down db-reset db-migrate db-downgrade seed-ingest graph-generate graph-validate dataset-build phase-a phase-a-test \
-        map-validate-source map-import-custom map-import-hustmap map-build map-package map-publish map-rollback
+        map-validate-source map-import-custom map-import-hustmap map-build map-package map-publish map-rollback directus-up directus-down
 
 help:
 	@echo "Targets:"
@@ -13,9 +13,8 @@ help:
 	@echo "  web-install     - install web-app deps with bun"
 	@echo "  web-build       - build web-app"
 	@echo "  web-test        - test web-app"
-	@echo "  admin-install   - install admin-web deps with bun"
-	@echo "  admin-build     - build admin-web"
-	@echo "  admin-test      - test admin-web"
+	@echo "  directus-up     - start Directus admin panel (Docker)"
+	@echo "  directus-down   - stop Directus admin panel"
 	@echo "  check           - run all tests/build checks"
 	@echo ""
 	@echo "  db-up           - start dev PostgreSQL"
@@ -43,7 +42,6 @@ setup:
 	@if [ ! -d .venv ]; then uv venv .venv; fi
 	uv sync --python $(PYTHON)
 	cd web-app && bun install
-	cd admin-web && bun install
 
 backend-test:
 	PYTHONPATH=. uv run --python $(PYTHON) pytest backend/tests
@@ -60,16 +58,14 @@ web-build:
 web-test:
 	cd web-app && bun run test
 
-admin-install:
-	cd admin-web && bun install
+directus-up:
+	$(DEV_COMPOSE) up -d directus
+	@echo "Directus admin panel starting at http://admin.hustnav.local (or localhost:8055)"
 
-admin-build:
-	cd admin-web && bun run build
+directus-down:
+	$(DEV_COMPOSE) stop directus
 
-admin-test:
-	cd admin-web && bun run test
-
-check: backend-test web-test admin-test web-build admin-build
+check: backend-test web-test web-build
 
 # ---------- Database ----------
 db-up:

@@ -1,28 +1,37 @@
 # HustNav
 
 Campus navigation platform for HUST with two user channels:
+
 - Offline-first Android kiosk
 - Online public web map
 - Bilingual runtime UI (Vietnamese + English)
 - No runtime auto-translation fallback
 
 ## Repository Layout
+
 - `android-app/`: Android kiosk client (bilingual UI, offline-first)
 - `web-app/`: Public web client (internet-facing, read-only)
 - `backend/`: FastAPI services and sync/export endpoints
-- `admin-web/`: Admin UI (form/table-first for PoC)
-- `infra/`: self-hosted deployment configs (reverse proxy, compose, ops)
+- `infra/`: self-hosted deployment configs (reverse proxy, compose, Directus)
 - `data/`: seed datasets, snapshots, and generated bundles
 - `docs/`: architecture and operations docs
 - `scripts/`: automation and data ingestion scripts
 
+## Admin Panel
+
+- **Directus** (self-hosted) serves as the admin operations panel.
+- **QGIS** + PostGIS is used for spatial data editing (nodes, edges, geometries).
+- No custom admin-web frontend is built.
+
 ## Core Product Docs
+
 - `Brief.md`
 - `PRD.md`
 - `AGENTS.md`
 - `PLANS.md`
 
 ## Local Setup
+
 1. Bootstrap all dependencies:
    ```bash
    make setup
@@ -31,22 +40,27 @@ Campus navigation platform for HUST with two user channels:
    ```bash
    make backend-run
    ```
-3. Run web apps:
+3. Run web app:
    ```bash
    cd web-app && bun run dev
-   cd admin-web && bun run dev
    ```
-4. Run full checks before pushing:
+4. Start Directus admin panel (via Docker Compose):
+   ```bash
+   docker compose -f infra/compose/docker-compose.poc.yml up directus
+   ```
+5. Run full checks before pushing:
    ```bash
    make check
    ```
 
 ## PoC Baseline
+
 - Full extracted map baseline from `data/hustmap/raw/latest`
 - Current snapshot baseline includes `69` buildings and `934` rooms
 - Current deployment/testing stage is local-only (`localhost`/LAN)
 
 ## GitHub Publish
+
 - See `docs/ops/github-publish.md` for initialize/commit/push workflow.
 - CI is defined in `.github/workflows/ci.yml`.
 

@@ -16,23 +16,25 @@ Project documentation.
 - `architecture/public-web-research.md`: external research notes for public web rollout
 
 Current baseline policy:
+
 - full extracted map + all extracted buildings in seed baseline
 - local-only hosting for current testing
 - bilingual UI without runtime auto-translation fallback
 
 ## Delivery Status (as of 2026-03-01)
 
-| Phase | Status | Notes |
-|-------|--------|-------|
-| Phase A — Data & Routing Foundation | **Complete** | Schema, seed, graph, validator, tests, dataset export all done |
-| Phase B — Private Backend & Admin | Not started | |
-| Phase C — Kiosk Offline Navigation | Not started | |
-| Phase D — Sync Hardening & Ops | Not started | |
-| Phase E — Public Read-Only API | **Substantially complete** | 9 endpoints, search + routing services, schemas, tests |
-| Phase F — Public Web App | Not started | |
-| Phase G — Pilot Hardening | Not started | |
+| Phase                               | Status                     | Notes                                                          |
+| ----------------------------------- | -------------------------- | -------------------------------------------------------------- |
+| Phase A — Data & Routing Foundation | **Complete**               | Schema, seed, graph, validator, tests, dataset export all done |
+| Phase B — Private Backend & Admin   | Not started                |                                                                |
+| Phase C — Kiosk Offline Navigation  | Not started                |                                                                |
+| Phase D — Sync Hardening & Ops      | Not started                |                                                                |
+| Phase E — Public Read-Only API      | **Substantially complete** | 9 endpoints, search + routing services, schemas, tests         |
+| Phase F — Public Web App            | Not started                |                                                                |
+| Phase G — Pilot Hardening           | Not started                |                                                                |
 
 ### Phase A Results
+
 - **69** buildings, **151** floors, **934** rooms, **16** parking facilities ingested
 - Navigation graph: **3,068** nodes, **3,247** edges extracted from hustmap vector tiles
 - Kiosk reachability: **69/69** entrances reachable from kiosk node
@@ -40,6 +42,7 @@ Current baseline policy:
 - Dataset bundle `data/datasets/poc-v1` built with SHA-256 integrity checksum
 
 ### Phase E Results
+
 - **9** public read-only API endpoints: buildings (list/detail), rooms (list/detail), facilities (list/detail), search, route, dataset manifest
 - **Routing service**: Dijkstra shortest-path with outdoor/indoor route segmentation by floor/building
 - **Search service**: Bilingual ILIKE search with relevance scoring (exact → prefix → contains)

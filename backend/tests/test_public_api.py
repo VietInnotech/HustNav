@@ -317,11 +317,13 @@ class TestDatasetManifest:
         from datetime import datetime, timezone
 
         dv1 = DataVersion(
-            version="v1", checksum="abc123",
+            version="v1",
+            checksum="abc123",
             created_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
         )
         dv2 = DataVersion(
-            version="v2", checksum="def456",
+            version="v2",
+            checksum="def456",
             created_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
             notes="Latest",
         )

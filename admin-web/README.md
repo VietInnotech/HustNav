@@ -1,19 +1,11 @@
-# admin-web
+# admin-web (DEPRECATED)
 
-Admin interface for PoC.
-
-## Tooling
-- JavaScript runtime/package manager: `bun`
-- Typical commands:
-  - `bun install`
-  - `bun run dev`
-  - `bun run build`
-  - `bun run test`
-
-PoC approach:
-- Form/table-first editing UX
-- No visual graph editor in v1
-- Manual publish/push dataset action
-
-Deployment note:
-- `admin-web` is private (LAN/VPN), not public internet-facing.
+> **This directory is deprecated.** The admin panel is now provided by
+> **Directus** (self-hosted) running on the existing PostgreSQL schema.
+> Spatial data editing is done in **QGIS** connected to PostGIS.
+>
+> See `infra/compose/docker-compose.poc.yml` for the Directus service
+> configuration, and `docs/architecture/technical-design.md` §7.2.3-7.2.4
+> for the admin workflow design.
+>
+> This directory will be removed in a future cleanup.

@@ -2,16 +2,13 @@
 
 ## 1. Plan Control
 
-
 - Plan: Implementation Plan
 - Version: v1.3-draft
 - Date: 2026-02-28
 - Scope baseline: PRD v1.3
 - Related docs: `docs/architecture/technical-design.md`, `PRD.md`, `Brief.md`
 
-
 ## 2. Delivery Strategy
-
 
 Deliver in controlled increments with explicit acceptance gates:
 
@@ -29,18 +26,16 @@ Execution model assumes a lean team augmented by AI coding/research agents.
 - W1 Data & Graph Foundation
 - W2 Backend APIs (private + public)
 - W3 Android Kiosk
-- W4 Admin Web
+- W4 Admin (Directus + QGIS Workflow)
 - W5 Public Web
 
 - W6 Platform/SRE/Security
 
 - W7 QA/Validation
 
-
 ## 4. Milestones and Gates
 
 ## M0 Architecture Baseline Approved
-
 
 Entry criteria:
 
@@ -48,9 +43,7 @@ Entry criteria:
 
 - Scope assumptions captured
 
-
 Exit criteria:
-
 
 - Open questions reduced to launch-critical list
 - Repo skeleton and env templates ready
@@ -59,25 +52,22 @@ Exit criteria:
 
 Entry criteria:
 
-
 - M0 complete
-
 
 Exit criteria:
 
-
-- Admin can CRUD core entities
-- Dataset build/publish available
+- Directus is deployed on existing PostgreSQL schema with auto-generated CRUD
+- Admin can edit bilingual labels/metadata in Directus
+- Admin can trigger import pipeline and view validation results
+- Dataset build/publish available via Directus or CLI
 - Kiosk can load dataset, search, and route offline
 - Initial graph validation tooling available
 - Baseline ingestion includes full extracted map and all extracted buildings/rooms
-
-
+- QGIS can connect to PostGIS and edit spatial entities
 
 ## M2 Floor-Layer Coverage Ready
 
 Entry criteria:
-
 
 - M1 complete
 
@@ -91,13 +81,11 @@ Exit criteria:
 
 ## M3 Sync and Reliability Hardened
 
-
 Entry criteria:
 
 - M2 complete
 
 Exit criteria:
-
 
 - Startup + 6-hour periodic sync checks with atomic activation working
 - Rollback path validated
@@ -111,14 +99,12 @@ Entry criteria:
 
 - M3 complete
 
-
 Exit criteria:
 
 - Read-only API and web app run on local self-hosted stack
 - Web app supports search + route preview
 - Rate limiting/CORS/cache policies active
 - Security exposure checks pass
-
 
 ## 5. Detailed Phase Plan
 
@@ -137,15 +123,12 @@ Exit criteria:
 
 Deliverables:
 
-
-
 - Final schema migration set for buildings/floors/rooms/facilities/nodes/edges/data_versions
 - Graph validator (connectivity, orphan node checks, destination-node mapping checks)
 - Seed ingestion pipeline from curated datasets
 - Baseline import for full extracted map + all extracted buildings/rooms
 
 Tasks:
-
 
 - Define DB migrations and constraints
 - Build graph validation script/endpoint
@@ -154,7 +137,7 @@ Tasks:
 - Import and verify current baseline (`69` buildings, `934` rooms snapshot)
 
 - Freeze PoC stack choices (language + libraries) in architecture docs before build-out
-- Freeze JS package/runtime policy as Bun-first for `web-app` and `admin-web`
+- Freeze JS package/runtime policy as Bun-first for `web-app`
 
 Acceptance checks:
 
@@ -166,32 +149,38 @@ Acceptance checks:
 - [x] Baseline count checks pass for buildings and rooms
 - [x] Floor catalog generation is deterministic and includes all discovered floors
 
-## Phase B: Private Backend and Admin (Week 2-4)
-
+## Phase B: Admin Operations Panel and QGIS Workflow (Week 2-3)
 
 Deliverables:
 
-- Admin auth (local accounts)
-- Admin CRUD endpoints for core entities
-- Dataset build/publish endpoints
-- Admin UI form/table workflows
-
+- Directus deployed on existing PostgreSQL schema (self-hosted, Docker)
+- Directus configured with roles/permissions for admin auth
+- QGIS → PostGIS connection guide for spatial editing
+- Import pipeline trigger exposed via Directus custom endpoint or Flows
+- Validation result viewer in Directus
+- Dataset build/publish orchestration via Directus Flows or API hook
+- Sync status dashboard (Directus Insights or custom panel)
+- Settings management (kiosk origin, sync interval) via Directus
 
 Tasks:
 
-- Implement admin auth and token middleware
-- Implement CRUD routes + validation layer
-- Implement dataset build/publish orchestration
-- Implement admin UI pages for entity workflows
-
-
+- Add Directus service to Docker Compose (connects to existing PostgreSQL)
+- Configure Directus collections, roles, and field permissions
+- Create Directus Flow for import pipeline trigger (calls FastAPI import endpoint)
+- Create Directus Flow for dataset build/publish (calls FastAPI dataset endpoints)
+- Create Directus Insights dashboard for sync status and validation results
+- Write QGIS → PostGIS spatial editing guide (connection, layer setup, editing workflow)
+- Expose admin API endpoints for: import trigger, validation results, dataset build, dataset publish
+- Configure Directus file storage for floor-map asset uploads
 
 Acceptance checks:
 
-- Admin mutation endpoints require auth
-- CRUD and publish flows complete end-to-end
+- Directus UI accessible on admin.hustnav.local with admin auth
+- Admin can edit bilingual labels for buildings/rooms/facilities in Directus
+- Admin can trigger import pipeline from Directus and see pass/fail results
+- Admin can publish dataset from Directus
+- QGIS connects to PostGIS and can edit nodes/edges/geometries
 - Audit logs present for data mutations
-
 - Admin can manage floor-map assets for every discovered building floor
 
 ## Phase C: Kiosk Offline Navigation (Week 3-5)
@@ -216,7 +205,6 @@ Tasks:
 
 Acceptance checks:
 
-
 - Kiosk works with network disabled
 - Search p95 <= 500ms and route p95 <= 1s on target hardware
 - Error handling states match PRD
@@ -224,14 +212,11 @@ Acceptance checks:
 
 ## Phase D: Sync Hardening and Ops Baseline (Week 5-6)
 
-
 Deliverables:
 
 - Startup + periodic sync protocol implementation
 - Atomic dataset activation + rollback
 - Core telemetry dashboards/alerts
-
-
 
 Tasks:
 
@@ -295,14 +280,11 @@ Acceptance checks:
 
 Deliverables:
 
-
 - Public web map UI
 - Search + route preview flow
 - Mobile and desktop responsive behavior
 
 Tasks:
-
-
 
 - Implement map view and search panel
 - Integrate public read-only API
@@ -312,12 +294,10 @@ Tasks:
 
 Acceptance checks:
 
-
 - No-login web flow works end-to-end
 - Latest Chrome/Safari/Edge verified
 - Core Web Vitals targets tracked in pilot
 - Web app is validated in local self-hosted test environment
-
 
 ## Phase G: Pilot Hardening and Launch Readiness (Week 8-9)
 
@@ -333,7 +313,6 @@ Tasks:
 - Finalize backup/recovery and incident playbooks
 - Run load and chaos drills
 - Freeze release candidate
-
 
 Acceptance checks:
 
@@ -402,12 +381,14 @@ Pre-launch gate:
 the public read-only API builds directly on the Phase A data foundation and
 unblocks Phase F (Public Web App).
 
-Recommended next phase: **Phase B (Private Backend and Admin)** — completes the
-backend write plane and enables admin workflows that feed data to the already-
-functional public API.
+Recommended next phase: **Phase B (Admin Operations Panel and QGIS Workflow)** — deploys
+Directus on existing PostgreSQL, sets up QGIS spatial editing workflow, and
+exposes import/publish orchestration that feeds data to the already-functional
+public API.
 
-1. Implement admin CRUD endpoints for Building / Floor / Room / Facility (JWT auth scaffold already exists).
-2. Implement dataset build/publish orchestration endpoint.
-3. Stub admin UI shell (Bun + Vite, protected routes).
-4. Run full regression suite (`PYTHONPATH=. uv run pytest backend/tests/ -v`) before merging any Phase B change.
-5. After Phase B, Phase F (Public Web App) can proceed — the public API it depends on is already live.
+1. Add Directus to Docker Compose stack (connects to existing PostgreSQL + PostGIS).
+2. Configure Directus collections, roles, permissions, and Flows for import/publish orchestration.
+3. Write QGIS → PostGIS connection and spatial editing guide.
+4. Expose admin API endpoints for import trigger, validation results, and dataset build/publish.
+5. Run full regression suite (`PYTHONPATH=. uv run pytest backend/tests/ -v`) before merging any Phase B change.
+6. After Phase B, Phase F (Public Web App) can proceed — the public API it depends on is already live.

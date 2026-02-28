@@ -2,7 +2,7 @@
 
 ## Document Control
 - Product: `HustNav` (working name: `HUST Smart Navigation`)
-- Platforms: Android kiosk + public web + LAN admin system
+- Platforms: Android kiosk + public web + Directus admin (self-hosted)
 - Version: `PoC v1.3`
 - Last updated: `2026-02-27`
 - Documentation language: English
@@ -43,7 +43,7 @@ Goals for PoC:
 - Provide reliable route guidance from kiosk location to destination room/facility.
 - Keep kiosk routing fully available offline after dataset sync.
 - Provide a public web version for remote search and route preview.
-- Enable admins to maintain map and location data without rebuilding clients.
+- Enable admins to maintain metadata, trigger imports, and publish datasets without rebuilding clients.
 
 Non-goals for PoC:
 - Real-time positioning indoors
@@ -52,6 +52,7 @@ Non-goals for PoC:
 - Timetable integration
 - Accessibility-optimized routing (wheelchair constraints)
 - Visual graph editing in admin UI
+- Custom-built CRUD forms for spatial entities (use QGIS + PostGIS instead)
 
 ## 5. Core Value Proposition
 - Fast bilingual search (Vietnamese + English) for rooms, departments, offices, and facilities.
@@ -70,7 +71,7 @@ In scope:
 - Indoor routing from entrance to room/facility.
 - Route visualization on campus/floor maps.
 - Second-layer map support for all discovered building floors in baseline data.
-- Basic admin panel for map/graph/data updates.
+- Directus-based admin panel for metadata editing, import/export orchestration, and dataset operations.
 - Dataset versioning + startup/periodic LAN sync checks to kiosk.
 - Full extracted map dataset from `data/hustmap/raw/latest` promoted as PoC baseline source.
 - Public web app (read-only) with search, map, destination detail, and route preview.
@@ -97,11 +98,18 @@ Journey B: Public web user plans visit
 3. User selects destination.
 4. System renders route preview and destination detail.
 
-Journey C: Admin updates map data
-1. Admin logs into admin panel.
-2. Admin updates room/map/graph entities using form/table UI.
-3. System exports a new dataset version.
-4. Kiosk syncs and replaces local dataset safely.
+Journey C: Admin updates spatial data
+1. Admin edits spatial data (nodes, edges, geometries) in QGIS connected to PostGIS.
+2. Admin exports a MapBundle (GeoJSON/GeoPackage) or edits directly in PostGIS.
+3. Admin opens Directus panel to trigger import pipeline and review validation results.
+4. Admin publishes new dataset version via Directus.
+5. Kiosk syncs and replaces local dataset safely.
+
+Journey D: Admin updates metadata
+1. Admin logs into Directus.
+2. Admin edits bilingual labels, room metadata, facility types, or settings via auto-generated forms.
+3. Changes are saved directly to PostgreSQL.
+4. Admin triggers dataset rebuild and publish.
 
 ## 8. Success Metrics (PoC)
 Kiosk metrics:
@@ -148,8 +156,9 @@ Public web app:
 
 Backend:
 - FastAPI services.
-- PostgreSQL authoritative data store.
-- Admin web interface (form/table-first).
+- PostgreSQL + PostGIS authoritative data store.
+- Directus (self-hosted) as admin interface for metadata editing, import/export orchestration, dataset operations, sync monitoring, and settings management.
+- QGIS + PostGIS for spatial data editing (nodes, edges, building geometries, floor maps).
 - Dataset export/versioning pipeline.
 - Public read-only API surface separated from admin/write surface.
 - Self-hosted reverse proxy/cache layer for static and map assets.
@@ -175,7 +184,8 @@ Backend:
 - Deployment is fully self-hosted.
 - Current testing deployment is local-only; public internet exposure is deferred until after local validation.
 - Kiosk sync behavior for PoC: admin publish + automatic metadata check at app startup and every 6 hours.
-- Admin data editing for PoC is form/table-first; visual editor is future scope.
+- Spatial data editing uses QGIS + PostGIS; admin operations panel uses Directus (self-hosted) on existing PostgreSQL schema.
+- Custom admin-web frontend is replaced by Directus; no custom CRUD UI is built for PoC.
 - If no route exists, UI shows a clear error state (no nearest-landmark fallback in PoC).
 - Public API traffic controls stay simple for PoC (`60 req/min/IP` baseline + proxy caching).
 - Team execution is lean and AI-agent-assisted, so implementation prioritizes simplicity and low operational overhead.

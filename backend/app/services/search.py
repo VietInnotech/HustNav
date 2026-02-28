@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.models.building import Building
@@ -71,7 +71,9 @@ def _best_score(query: str, *fields: str | None) -> float:
     return max((_score_match(query, f) for f in fields), default=0.0)
 
 
-def search(session: Session, query: str, *, limit: int = MAX_RESULTS) -> list[SearchHit]:
+def search(
+    session: Session, query: str, *, limit: int = MAX_RESULTS
+) -> list[SearchHit]:
     """Run bilingual search across buildings, rooms, and facilities.
 
     Returns results ranked by relevance score (descending).

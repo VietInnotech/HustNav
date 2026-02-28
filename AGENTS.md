@@ -14,8 +14,9 @@ Core stack target:
 - Android kiosk app
 - Public web app
 - FastAPI backend services
-- PostgreSQL authoritative data store
-- Admin web panel for dataset management
+- PostgreSQL + PostGIS authoritative data store
+- Directus (self-hosted) as admin operations panel
+- QGIS for spatial data editing (connected to PostGIS)
 
 ## Product Invariants (Do Not Violate)
 
@@ -88,7 +89,9 @@ Follow these principles in all code changes:
 - Keep extracted full-map baseline (`data/hustmap/raw/latest`) usable for seed/bootstrap flows.
 - Keep all extracted buildings and associated rooms included in PoC baseline unless user narrows scope.
 - Build floor catalog from source metadata and keep all discovered floors in scope for PoC.
-- For `web-app` and `admin-web`, use Bun as default JS package manager/runtime.
+- For `web-app`, use Bun as default JS package manager/runtime.
+- Admin panel uses Directus (self-hosted); do not build custom admin-web frontend.
+- Spatial data editing uses QGIS + PostGIS; do not build custom spatial CRUD forms.
 
 ## Architecture Guardrails
 
@@ -128,9 +131,9 @@ If creating new modules, prefer this structure:
 - `android-app/` kiosk app code
 - `web-app/` public web client
 - `backend/` API and sync/export services
-- `admin-web/` admin interface
 - `data/` schema and dataset artifacts
 - `docs/` architecture and ops docs
+- `infra/` deployment configs (Docker Compose, nginx, Directus)
 
 ## Definition of Done (Per Change)
 

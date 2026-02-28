@@ -4,9 +4,10 @@
 
 - `uv` (Python environment and dependency manager)
 - `Python 3.12+`
-- `bun` (for `web-app` and `admin-web`)
-- `docker` + `docker compose` (for the dev PostgreSQL instance)
+- `bun` (for `web-app`)
+- `docker` + `docker compose` (for the dev PostgreSQL instance and Directus)
 - `make`
+- `QGIS` (optional, for spatial data editing via PostGIS)
 
 ## Bootstrap
 
@@ -20,7 +21,7 @@ This will:
 
 - create `.venv`
 - install Python dependencies
-- install Bun dependencies in `web-app` and `admin-web`
+- install Bun dependencies in `web-app`
 
 ## Environment Variables
 
@@ -166,12 +167,22 @@ cd web-app
 bun run dev
 ```
 
-Admin web app:
+Admin panel (Directus):
 
 ```bash
-cd admin-web
-bun run dev
+make directus-up
+# Access at http://localhost:8055 (or http://admin.hustnav.local via nginx)
+# Default login: admin@hustnav.local / hustnav-admin
 ```
+
+Spatial editing (QGIS):
+
+- Open QGIS and add a PostGIS connection:
+  - Host: `localhost`, Port: `5432`, Database: `hustnav`
+  - User: `hustnav`, Password: `hustnav`
+- Load tables: `nodes`, `edges`, `buildings`, `facilities` as vector layers
+- Edit geometries, save directly to PostGIS
+- After editing, trigger import/validation/publish via Directus panel
 
 ## Validation Before Push
 

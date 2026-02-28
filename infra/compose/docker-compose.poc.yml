@@ -30,12 +30,24 @@ services:
       - postgres
     restart: unless-stopped
 
-  admin-web:
-    image: hustnav/admin-web:dev
+  directus:
+    image: directus/directus:11
     environment:
-      API_BASE_URL: http://backend-private:8000
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: hustnav
+      DB_USER: hustnav
+      DB_PASSWORD: hustnav
+      KEY: hustnav-directus-key-change-me
+      SECRET: hustnav-directus-secret-change-me
+      ADMIN_EMAIL: admin@hustnav.local
+      ADMIN_PASSWORD: hustnav-admin
+      PUBLIC_URL: http://admin.hustnav.local
+    volumes:
+      - directus_uploads:/directus/uploads
     depends_on:
-      - backend-private
+      - postgres
     restart: unless-stopped
 
   web-app:
@@ -56,8 +68,9 @@ services:
     depends_on:
       - web-app
       - backend-public
-      - admin-web
+      - directus
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  directus_uploads:

@@ -4,7 +4,7 @@ Use this guide to create implementation plans before complex or high-risk work.
 
 ## When a Plan Is Required
 Create a plan when any of the following is true:
-- Change touches multiple components (`android-app`, `backend`, `admin-web`, dataset pipeline).
+- Change touches multiple components (`android-app`, `backend`, `infra/directus`, dataset pipeline).
 - Requirement is ambiguous or success criteria are unclear.
 - Work affects offline behavior, route correctness, or sync safety.
 - Data model/schema changes are involved.

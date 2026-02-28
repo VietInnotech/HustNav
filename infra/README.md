@@ -8,9 +8,10 @@ Self-hosted deployment scaffolding for HustNav PoC.
 - `scripts/`: infra helper scripts
 
 ## PoC Topology
-- Private services: `admin-web`, `backend-private`, `postgres`
+- Private services: `directus` (admin panel), `backend-private`, `postgres`
 - Public services: `web-app`, `backend-public` (read-only)
 - Edge: `nginx` reverse proxy/cache
+- Spatial editing: QGIS desktop connects to PostGIS on LAN
 - Current use: local-only testing on `localhost`/LAN
 
 ## Notes

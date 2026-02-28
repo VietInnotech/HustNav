@@ -70,9 +70,7 @@ def get_building(building_id: int, db: Session = Depends(get_db)) -> BuildingDet
         raise HTTPException(status_code=404, detail="Building not found")
     floors = (
         db.execute(
-            select(Floor)
-            .where(Floor.building_id == building_id)
-            .order_by(Floor.level)
+            select(Floor).where(Floor.building_id == building_id).order_by(Floor.level)
         )
         .scalars()
         .all()
@@ -127,9 +125,7 @@ def list_facilities(
 
 
 @router.get("/facilities/{facility_id}", response_model=FacilityResponse)
-def get_facility(
-    facility_id: int, db: Session = Depends(get_db)
-) -> FacilityResponse:
+def get_facility(facility_id: int, db: Session = Depends(get_db)) -> FacilityResponse:
     """Get a single facility by ID."""
     fac = db.get(Facility, facility_id)
     if not fac:
@@ -219,7 +215,9 @@ def calculate_route(
                     node_id=node.id,
                     x=node.x,
                     y=node.y,
-                    graph_type=node.graph_type.value if hasattr(node.graph_type, 'value') else str(node.graph_type),
+                    graph_type=node.graph_type.value
+                    if hasattr(node.graph_type, "value")
+                    else str(node.graph_type),
                     label=node.label,
                     floor_id=node.floor_id,
                     building_id=node.building_id,

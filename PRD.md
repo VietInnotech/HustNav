@@ -30,12 +30,14 @@ Out of scope:
 - Real-time indoor positioning
 - Accessibility-optimized routing
 - Visual graph editing in admin panel
+- Custom-built CRUD forms for spatial entities (use QGIS + PostGIS instead)
 
 ## 2. Personas and Primary Use Cases
 - Student (on campus): find classroom quickly between sessions.
 - Visitor (on campus): find office/facility with minimal assistance.
 - Visitor (off campus): use public web to plan destination before arrival.
-- Admin: maintain map/graph/location data and publish dataset updates.
+- Admin (spatial): edit nodes, edges, and geometries in QGIS connected to PostGIS.
+- Admin (operations): manage metadata, trigger imports, publish datasets, and monitor sync via Directus.
 
 ## 3. Functional Requirements
 
@@ -109,15 +111,24 @@ Acceptance criteria:
 Priority: `P1`
 
 Requirement:
-- Admin panel must support create/update for buildings, rooms, facilities, nodes, edges, floor maps.
-- PoC admin UX is form/table-first.
-- Visual graph editing is post-PoC scope.
+- Spatial data (nodes, edges, building geometries, floor map georeferencing) is edited in QGIS connected to PostGIS. No custom spatial CRUD UI is built.
+- Directus (self-hosted, on existing PostgreSQL schema) provides the admin operations panel for:
+  - Bilingual label/metadata editing (buildings, rooms, facilities)
+  - Import pipeline trigger (upload MapBundle or trigger from staging path)
+  - Validation result viewer (graph checks, bilingual QA warnings)
+  - Dataset build/publish orchestration
+  - Dataset version history and rollback
+  - Kiosk sync status monitoring
+  - System settings (kiosk origin node, sync interval, rate limits)
+  - Floor map asset upload/attachment per building floor
 - Admin must export versioned dataset bundles.
 
 Acceptance criteria:
-- Admin can create room and link to destination node.
-- Export includes version metadata and integrity checksum.
+- Admin can edit bilingual labels for rooms/buildings in Directus.
+- Admin can trigger import pipeline from Directus and see validation results.
+- Admin can publish dataset with version metadata and integrity checksum.
 - Admin can attach/update floor-map assets for every discovered building floor in baseline data.
+- Spatial entity edits (nodes, edges, geometries) are performed in QGIS, not in the admin panel.
 
 ### FR-07 Kiosk Dataset Sync
 Priority: `P1`
@@ -247,10 +258,17 @@ Public web flow:
 3. Router computes path via read-only API.
 4. UI renders route preview.
 
-Admin flow:
-1. Admin edits entities.
-2. Backend validates and exports versioned dataset.
-3. Kiosk performs startup and periodic manifest checks, then updates on version mismatch.
+Admin flow (spatial editing):
+1. Admin edits spatial data (nodes, edges, geometries) in QGIS connected to PostGIS.
+2. Admin exports MapBundle or edits PostGIS tables directly.
+3. Admin triggers import/validation via Directus panel.
+4. Admin reviews validation results and publishes dataset.
+5. Kiosk performs startup and periodic manifest checks, then updates on version mismatch.
+
+Admin flow (metadata editing):
+1. Admin edits bilingual labels, room metadata, or settings in Directus.
+2. Admin triggers dataset rebuild and publish via Directus.
+3. Kiosk syncs on next check.
 
 ## 7. Error Handling Requirements
 - No results: show retry guidance and sample queries.
@@ -261,10 +279,11 @@ Admin flow:
 
 ## 8. Deployment Model
 Private plane (LAN/VPN):
-- Admin web
-- Admin/write API
+- Directus admin panel (self-hosted)
+- Admin/write API (FastAPI)
 - Dataset export/sync services
-- PostgreSQL
+- PostgreSQL + PostGIS
+- QGIS connects to PostGIS for spatial editing
 
 Public plane (internet-facing):
 - Public web frontend
@@ -275,7 +294,7 @@ Public plane (internet-facing):
 - Phase 1: Full-campus baseline ingestion (full map + all extracted buildings)
 - Phase 2: Indoor/outdoor route chaining
 - Phase 3: Building-specific floor-map layer rollout (second-layer)
-- Phase 4: Admin panel (form/table-first)
+- Phase 4: Directus admin panel + QGIS spatial editing workflow
 - Phase 5: Versioned sync hardening
 - Phase 6: Public web release with read-only API
 

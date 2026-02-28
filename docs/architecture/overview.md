@@ -12,7 +12,8 @@
 - Public web app (internet-facing, read-only)
 - Backend services (FastAPI)
 - PostgreSQL + PostGIS (authoritative source with geospatial support)
-- Admin web panel (form/table-first)
+- Directus (self-hosted admin operations panel on existing PostgreSQL)
+- QGIS + PostGIS for spatial data editing
 - Self-hosted reverse proxy/cache for public static and cacheable map assets
 - Full extracted map baseline from `data/hustmap/raw/latest`
 - All extracted building entities from baseline snapshot (`69` buildings currently)
@@ -24,7 +25,8 @@
 
 Private plane (LAN/VPN):
 
-- Admin web
+- Directus admin panel
+- QGIS → PostGIS spatial editing
 - Admin/write API
 - Dataset export and kiosk sync endpoints
 - Database
@@ -40,10 +42,11 @@ Current testing stage:
 
 ## Data Flow
 
-1. Admin edits entities in admin panel.
-2. Backend validates and exports versioned dataset.
-3. Kiosk checks manifest at startup and every 6 hours, then atomically updates on version mismatch.
-4. Public web consumes read-only API for search/map/route preview.
+1. Admin edits spatial data (nodes, edges, geometries) in QGIS connected to PostGIS.
+2. Admin edits metadata (bilingual labels, settings) in Directus.
+3. Admin triggers import/validation and publishes dataset via Directus.
+4. Kiosk checks manifest at startup and every 6 hours, then atomically updates on version mismatch.
+5. Public web consumes read-only API for search/map/route preview.
 
 ## Map Pipeline (v2 — Source-Agnostic)
 
@@ -115,7 +118,9 @@ Edge weights are **haversine distances in metres** multiplied by highway-type fa
 
 - Android kiosk: `Kotlin` + `Jetpack Compose` + `Room (SQLite)` + `Coroutines/Flow` + `MapLibre Native Android`.
 - Backend services: `Python 3.12` + `FastAPI` + `Pydantic v2` + `SQLAlchemy 2` + `Alembic` + `psycopg`.
-- Public web and admin web: `TypeScript` + `React` + `Vite` + `MapLibre GL JS` + `TanStack Query` + `React Router` + `Bun` (package manager/runtime).
+- Public web: `TypeScript` + `React` + `Vite` + `MapLibre GL JS` + `TanStack Query` + `React Router` + `Bun` (package manager/runtime).
+- Admin panel: `Directus` (self-hosted, Docker) on existing PostgreSQL schema; no custom frontend code.
+- Spatial editing: `QGIS` connected to `PostGIS`.
 - Database/search: `PostgreSQL 16` + `PostGIS 3.4` + `pg_trgm` for geospatial + similarity search.
 - Edge/infrastructure: `Nginx` reverse proxy/cache + `Docker Compose` for local self-hosted environments.
 - Data tooling: `uv` for Python environment/tooling + repository `scripts/` for snapshot ingest, map import, and dataset packaging.

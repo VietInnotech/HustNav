@@ -27,7 +27,7 @@ In scope:
 - Core service boundaries and data flow
 - API design (private + public)
 - Offline dataset packaging and kiosk sync protocol
-- Client architecture (kiosk, web, admin)
+- Client architecture (kiosk, web, Directus admin)
 - Two-layer map model (campus layer + building/floor layer)
 - Security, observability, and testing strategy
 - Deployment topology for PoC
@@ -38,6 +38,7 @@ Out of scope:
 - Real-time indoor positioning
 - Visual graph editor in admin UI
 - Full accessibility routing optimization
+- Custom-built CRUD forms for spatial entities (use QGIS + PostGIS instead)
 
 ## 4. Design Principles
 
@@ -53,7 +54,7 @@ Out of scope:
 - FR-01/FR-02 -> Search service + resolver service + shared destination index
 - FR-03/FR-04 -> Routing engine + map layer contracts (campus + floor-layer)
 - FR-05/FR-07 -> Kiosk local DB + sync protocol + atomic dataset activation
-- FR-06 -> Admin API + admin web form/table workflows
+- FR-06 -> Directus admin panel (metadata/ops) + QGIS (spatial editing) + import pipeline + dataset orchestration
 - FR-08 -> API gateway policy + auth boundaries
 - FR-09/FR-10 -> Public web app + public read-only API + caching/rate-limit
 - NFR-01..NFR-07 -> Perf budgets, reliability controls, security controls, deployment model
@@ -64,9 +65,10 @@ Out of scope:
 
 - `android-app` (kiosk client)
 - `web-app` (public read-only client)
-- `admin-web` (private admin UI)
+- `directus` (self-hosted admin operations panel on existing PostgreSQL)
+- `QGIS` (desktop spatial editor, connects to PostGIS)
 - `backend` (FastAPI services)
-- `postgres` (authoritative source)
+- `postgres` (authoritative source, PostgreSQL + PostGIS)
 - `dataset-builder` (export bundles for kiosk)
 - `reverse-proxy-cache` (self-hosted public cache for static/cacheable responses)
 - `floor-map-catalog` (building/floor asset metadata inside dataset bundle)
@@ -75,11 +77,12 @@ Out of scope:
 
 Private plane (LAN/VPN):
 
-- Admin web
+- Directus admin panel
+- QGIS → PostGIS spatial editing
 - Admin/write API
 - Dataset build/export endpoints
 - Kiosk sync endpoints
-- PostgreSQL
+- PostgreSQL + PostGIS
 
 Public plane (internet):
 
@@ -104,10 +107,17 @@ Selection basis:
 - Backend:
   - Language: `Python 3.12`
   - Libraries: `FastAPI`, `Pydantic v2`, `SQLAlchemy 2`, `Alembic`, `psycopg`
-- Web apps (public + admin):
+- Web apps (public):
   - Language: `TypeScript`
   - Libraries: `React`, `Vite`, `MapLibre GL JS`, `TanStack Query`, `React Router`
   - Runtime/package manager: `Bun` (`bun install`, `bun run`, `bunx`)
+- Admin panel:
+  - `Directus` (self-hosted, Docker) on existing PostgreSQL schema
+  - Auto-generated CRUD UI, Flows for orchestration, Insights for dashboards
+  - No custom frontend code required
+- Spatial editing:
+  - `QGIS` desktop application connected to `PostGIS`
+  - For editing nodes, edges, geometries, floor map georeferencing
 - Data layer:
   - `PostgreSQL 16` + `PostGIS 3.4` (geometry columns, GIST indexes) + `pg_trgm` for search similarity
   - `GeoAlchemy2` for SQLAlchemy PostGIS integration
@@ -179,11 +189,23 @@ Runtime behavior:
 - Missing translation key/state is handled as content defect; no machine translation fallback.
 - During current testing, web/API are hosted locally on LAN/localhost.
 
-### 7.2.3 Admin Web
+### 7.2.3 Admin Panel (Directus)
 
-- Form/table-first entity editing
-- Validation feedback at submission
-- Trigger dataset build/publish action
+- Self-hosted Directus instance on existing PostgreSQL + PostGIS database
+- Auto-generated forms for bilingual label/metadata editing (buildings, rooms, facilities)
+- Directus Flows for import pipeline trigger and dataset build/publish orchestration
+- Directus Insights dashboard for sync status and validation results
+- File storage for floor-map asset uploads
+- Settings interface for system configuration (kiosk origin, sync interval, rate limits)
+- Role-based access control via Directus built-in auth
+
+### 7.2.4 Spatial Editing (QGIS + PostGIS)
+
+- QGIS connects directly to PostGIS for spatial data editing
+- Nodes, edges, building geometries, and floor map georeferencing edited visually
+- QGIS provides topology checks, snapping, undo, and advanced GIS tools
+- Edits write directly to authoritative PostgreSQL tables
+- After spatial edits, admin triggers import/validation/publish via Directus
 
 ## 8. Data Architecture
 
@@ -353,17 +375,17 @@ CLI: `scripts/import_mapbundle.py --adapter custom|hustmap --source <path>`
 
 Actual implemented paths (prefix `/api/v1`):
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET | `/buildings` | List buildings (optional `name` / `code` filter) |
-| GET | `/buildings/{id}` | Building detail with floor list |
-| GET | `/rooms` | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
-| GET | `/rooms/{id}` | Room detail |
-| GET | `/facilities` | List facilities (optional `type` filter) |
-| GET | `/facilities/{id}` | Facility detail |
-| GET | `/search?q=` | Bilingual ranked search across buildings, rooms, facilities |
-| POST | `/route` | Dijkstra shortest-path with outdoor/indoor segment split |
-| GET | `/datasets/current` | Current dataset manifest (version, checksum, counts) |
+| Method | Path                | Description                                                           |
+| ------ | ------------------- | --------------------------------------------------------------------- |
+| GET    | `/buildings`        | List buildings (optional `name` / `code` filter)                      |
+| GET    | `/buildings/{id}`   | Building detail with floor list                                       |
+| GET    | `/rooms`            | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET    | `/rooms/{id}`       | Room detail                                                           |
+| GET    | `/facilities`       | List facilities (optional `type` filter)                              |
+| GET    | `/facilities/{id}`  | Facility detail                                                       |
+| GET    | `/search?q=`        | Bilingual ranked search across buildings, rooms, facilities           |
+| POST   | `/route`            | Dijkstra shortest-path with outdoor/indoor segment split              |
+| GET    | `/datasets/current` | Current dataset manifest (version, checksum, counts)                  |
 
 Original design paths (retained for reference):
 
@@ -384,14 +406,36 @@ Original design paths (retained for reference):
 
 `POST /admin/auth/login`
 
-- Local account login, token issuance
+- Local account login, token issuance (also handled by Directus built-in auth)
 
-`POST /admin/buildings`, `PATCH /admin/buildings/{id}`
-`POST /admin/rooms`, `PATCH /admin/rooms/{id}`
-`POST /admin/nodes`, `POST /admin/edges`
+`POST /admin/import/trigger`
 
-`POST /dataset/build`
-`POST /dataset/publish`
+- Trigger import pipeline (from MapBundle path or uploaded file)
+- Returns validation results
+
+`GET /admin/import/status`
+
+- Get latest import/validation results
+
+`POST /admin/dataset/build`
+
+- Build dataset from current DB state
+
+`POST /admin/dataset/publish`
+
+- Publish built dataset as current version
+
+`GET /admin/sync/status`
+
+- Kiosk sync status overview
+
+`GET /admin/settings`, `PATCH /admin/settings`
+
+- System settings (kiosk origin, sync interval, rate limits)
+
+Note: Directus auto-generates CRUD endpoints for all collections (buildings,
+rooms, facilities, floors). The above FastAPI endpoints handle orchestration
+logic that Directus Flows invoke.
 
 ## 10.3 Private Sync API
 
@@ -493,7 +537,8 @@ Alerting:
 
 ## 14.3 Private Deployment
 
-- Host admin API/admin web/database in LAN/VPN segment
+- Host admin API/Directus/database in LAN/VPN segment
+- QGIS connects to PostGIS from admin workstation on LAN
 - Restrict ingress via firewall/network policy
 
 ## 15. Testing Strategy
@@ -516,7 +561,8 @@ Unit tests:
 
 Integration tests:
 
-- Admin CRUD -> dataset build -> sync manifest
+- Directus metadata edit -> dataset build -> sync manifest
+- QGIS spatial edit -> import pipeline -> dataset build -> sync manifest
 - Public route API end-to-end with seed data
 - Kiosk offline run with network disabled
 - Floor-layer render/selection checks for all discovered baseline building floors
@@ -530,7 +576,7 @@ Non-functional tests:
 
 ## 16. Rollout Strategy
 
-1. Deliver kiosk + admin baseline on private plane.
+1. Deliver kiosk + Directus admin + QGIS workflow baseline on private plane.
 2. Ingest full map baseline and all extracted buildings/rooms into authoritative model.
 3. Implement second-layer floor maps per building floor and validate coverage.
 4. Harden dataset build/sync and observability.

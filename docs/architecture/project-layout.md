@@ -4,12 +4,15 @@
 
 - `android-app/`: offline-first kiosk client (bilingual UI)
 - `web-app/`: public read-only web app (bilingual UI)
-- `admin-web/`: private admin UI (form/table-first)
 - `backend/`: private + public API services and dataset/sync orchestration
-- `infra/`: self-hosted deployment scaffolding (compose, nginx, helper scripts)
+- `infra/`: self-hosted deployment scaffolding (compose, nginx, Directus config)
 - `data/`: raw snapshots, promoted seeds, generated datasets
 - `docs/`: product, architecture, and operations documentation
 - `scripts/`: data and tooling automation scripts
+
+Admin panel: **Directus** (self-hosted) on existing PostgreSQL schema.
+Spatial editing: **QGIS** connected to PostGIS.
+The `admin-web/` directory is deprecated and will be removed.
 
 ## Key Backend Files
 

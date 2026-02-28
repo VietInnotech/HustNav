@@ -103,9 +103,7 @@ def _load_nodes(session: Session, node_ids: list[int]) -> dict[int, Node]:
     """Bulk-load nodes by IDs."""
     if not node_ids:
         return {}
-    nodes = session.execute(
-        select(Node).where(Node.id.in_(node_ids))
-    ).scalars().all()
+    nodes = session.execute(select(Node).where(Node.id.in_(node_ids))).scalars().all()
     return {n.id: n for n in nodes}
 
 
@@ -113,9 +111,9 @@ def _load_floor_levels(session: Session, floor_ids: set[int]) -> dict[int, int]:
     """Map floor_id → level for segment annotation."""
     if not floor_ids:
         return {}
-    floors = session.execute(
-        select(Floor).where(Floor.id.in_(floor_ids))
-    ).scalars().all()
+    floors = (
+        session.execute(select(Floor).where(Floor.id.in_(floor_ids))).scalars().all()
+    )
     return {f.id: f.level for f in floors}
 
 
@@ -169,15 +167,15 @@ def _segment_route(
             # Flush current segment (without the transition edge)
             seg_dist = 0.0
             for j in range(len(current_ids) - 1):
-                seg_dist += adj_weights.get(
-                    (current_ids[j], current_ids[j + 1]), 0.0
-                )
+                seg_dist += adj_weights.get((current_ids[j], current_ids[j + 1]), 0.0)
             segments.append(
                 SegmentInfo(
                     segment_type=current_type,
                     building_id=current_building if current_type == "indoor" else None,
                     floor_id=current_floor if current_type == "indoor" else None,
-                    floor_level=floor_levels.get(current_floor) if current_floor else None,
+                    floor_level=floor_levels.get(current_floor)
+                    if current_floor
+                    else None,
                     node_ids=list(current_ids),
                     distance=seg_dist,
                 )

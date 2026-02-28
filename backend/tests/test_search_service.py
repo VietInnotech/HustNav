@@ -14,7 +14,9 @@ class TestSearchRanking:
     def test_exact_code_ranks_highest(self, session: Session, small_campus: dict):
         """FR-01: exact room code match ranks above partial matches."""
         hits = search(session, "101")
-        room_hits = [h for h in hits if h.entity_type == "room" and "101" in (h.label or "")]
+        room_hits = [
+            h for h in hits if h.entity_type == "room" and "101" in (h.label or "")
+        ]
         assert len(room_hits) >= 1
         # Exact match should have highest score
         assert room_hits[0].score >= 80.0

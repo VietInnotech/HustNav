@@ -11,7 +11,6 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 # ── Health ──────────────────────────────────────────────────────
 
 
@@ -105,9 +104,7 @@ class FacilityResponse(BaseModel):
 class SearchResultItem(BaseModel):
     """A single search result with entity context."""
 
-    entity_type: str = Field(
-        ..., description="One of: building, room, facility"
-    )
+    entity_type: str = Field(..., description="One of: building, room, facility")
     entity_id: int
     label: str = Field(..., description="Primary display label")
     label_secondary: str | None = Field(
@@ -118,9 +115,7 @@ class SearchResultItem(BaseModel):
     node_id: int | None = Field(
         None, description="Routable graph node; null if not linked"
     )
-    score: float = Field(
-        ..., description="Relevance score (higher = better match)"
-    )
+    score: float = Field(..., description="Relevance score (higher = better match)")
 
 
 class SearchResponse(BaseModel):
@@ -156,9 +151,7 @@ class RouteNodeStep(BaseModel):
 class RouteSegment(BaseModel):
     """A contiguous segment of the route (outdoor or one floor)."""
 
-    segment_type: str = Field(
-        ..., description="outdoor | indoor"
-    )
+    segment_type: str = Field(..., description="outdoor | indoor")
     building_id: int | None = None
     floor_id: int | None = None
     floor_level: int | None = None

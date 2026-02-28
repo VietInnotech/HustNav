@@ -29,4 +29,3 @@ git push -u origin main
 - Open GitHub Actions and confirm workflow `ci` passes:
   - backend tests
   - web-app tests/build
-  - admin-web tests/build
