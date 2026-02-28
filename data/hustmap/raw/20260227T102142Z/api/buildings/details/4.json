@@ -1,0 +1,10 @@
+{
+  "building_id": 4,
+  "name": "D8",
+  "type": "UNI_BUILDING",
+  "total_floor": 11,
+  "coordinate": "21.003937,105.842667",
+  "gg_map": null,
+  "image": "/building_images/uni_building/D8.webp",
+  "display_name": "D8"
+}

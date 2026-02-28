@@ -1,0 +1,10 @@
+{
+  "building_id": 19,
+  "name": "C15",
+  "type": "UNI_OTHER_BUILDING",
+  "total_floor": null,
+  "coordinate": "21.006041,105.845414",
+  "gg_map": null,
+  "image": "/building_images/uni_building/waiting.webp",
+  "display_name": "C15"
+}

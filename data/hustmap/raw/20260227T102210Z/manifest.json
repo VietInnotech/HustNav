@@ -1,0 +1,43 @@
+{
+  "fetched_at_utc": "2026-02-27T10:22:17.917841+00:00",
+  "api_base": "https://api.hustmap.com/api/v1",
+  "web_base": "https://hustmap.com",
+  "snapshot_tag": "20260227T102210Z",
+  "style": {
+    "sprite_base": "https://hustmap.com/style/sprite/sprite",
+    "style_vi_layers": 29,
+    "style_en_layers": 29,
+    "sources": [
+      "map26maptiler"
+    ]
+  },
+  "buildings_rooms": {
+    "building_count": 69,
+    "room_count": 934
+  },
+  "parkings": {
+    "parking_count": 16
+  },
+  "tiles": {
+    "bbox": {
+      "west": 105.835,
+      "south": 20.995,
+      "east": 105.853,
+      "north": 21.012
+    },
+    "sources": [
+      {
+        "source": "map26maptiler",
+        "minzoom": 16,
+        "maxzoom": 18,
+        "templates": [
+          "https://tilerhustmap.cherry.id.vn/data/map3tip/{z}/{x}/{y}.pbf"
+        ],
+        "attempted": 261,
+        "downloaded": 261
+      }
+    ],
+    "total_attempted": 261,
+    "total_downloaded": 261
+  }
+}

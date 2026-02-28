@@ -1,0 +1,28 @@
+[
+  {
+    "room_id": 921,
+    "room_code": "C9 | 303",
+    "capacity": null,
+    "floor_num": 3,
+    "name_small": "TRƯỜNG KINH TẾ",
+    "name_big": "VĂN PHÒNG",
+    "type": "OFFICE",
+    "phone_num": "024 38 692 304",
+    "email": "sem@hust.edu.vn",
+    "website": "sem.hust.edu.vn",
+    "display_name": null
+  },
+  {
+    "room_id": 920,
+    "room_code": "C9 | 304",
+    "capacity": null,
+    "floor_num": 3,
+    "name_small": "TRƯỜNG KINH TẾ",
+    "name_big": "VĂN PHÒNG",
+    "type": "OFFICE",
+    "phone_num": "024 38 692 304",
+    "email": "sem@hust.edu.vn",
+    "website": "sem.hust.edu.vn",
+    "display_name": null
+  }
+]

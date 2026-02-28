@@ -1,0 +1,10 @@
+{
+  "building_id": 2,
+  "name": "NHÀ T",
+  "type": "UNI_OTHER_BUILDING",
+  "total_floor": null,
+  "coordinate": "21.004023,105.849035",
+  "gg_map": null,
+  "image": "/building_images/uni_other_building/nhaT.webp",
+  "display_name": "NHÀ T"
+}

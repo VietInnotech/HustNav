@@ -1,0 +1,10 @@
+{
+  "building_id": 54,
+  "name": "KTX A2",
+  "type": "UNI_OTHER_BUILDING",
+  "total_floor": null,
+  "coordinate": "21.002873,105.848927",
+  "gg_map": null,
+  "image": "/building_images/uni_other_building/KTX.webp",
+  "display_name": "KTX A2"
+}

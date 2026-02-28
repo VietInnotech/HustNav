@@ -1,0 +1,10 @@
+{
+  "building_id": 18,
+  "name": "C3B",
+  "type": "UNI_OTHER_BUILDING",
+  "total_floor": null,
+  "coordinate": "21.0066245,105.844872",
+  "gg_map": null,
+  "image": "/building_images/uni_other_building/c3b.webp",
+  "display_name": "C3B"
+}

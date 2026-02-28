@@ -1,0 +1,114 @@
+[
+  {
+    "parking_id": 1,
+    "name": "ĐIỂM TRÔNG GIỮ XE D7 - D9",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.004045, 105.844116",
+    "display_name": "ĐIỂM TRÔNG GIỮ XE D7 - D9"
+  },
+  {
+    "parking_id": 2,
+    "name": "ĐIỂM TRÔNG GIỮ XE D4-6-8",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.004546, 105.842571",
+    "display_name": "ĐIỂM TRÔNG GIỮ XE D4-6-8"
+  },
+  {
+    "parking_id": 3,
+    "name": "NHÀ XE C5",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.005574, 105.844196",
+    "display_name": "NHÀ XE C5"
+  },
+  {
+    "parking_id": 4,
+    "name": "ĐIỂM TRÔNG GIỮ XE D3 - D5",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.0045701,105.8449542",
+    "display_name": "ĐIỂM TRÔNG GIỮ XE D3 - D5"
+  },
+  {
+    "parking_id": 5,
+    "name": "ĐIỂM TRÔNG GIỮ XE D3 - D5",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.0047049,105.8454809",
+    "display_name": "ĐIỂM TRÔNG GIỮ XE D3 - D5"
+  },
+  {
+    "parking_id": 6,
+    "name": "NHÀ XE B6",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.00659, 105.846227",
+    "display_name": "NHÀ XE B6"
+  },
+  {
+    "parking_id": 7,
+    "name": "NHÀ XE B13",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.006417, 105.847597",
+    "display_name": "NHÀ XE B13"
+  },
+  {
+    "parking_id": 8,
+    "name": "NHÀ XE B1",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.004793, 105.846071",
+    "display_name": "NHÀ XE B1"
+  },
+  {
+    "parking_id": 9,
+    "name": "BÃI XE B1",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.004755, 105.846579",
+    "display_name": "BÃI XE B1"
+  },
+  {
+    "parking_id": 10,
+    "name": "NHÀ XE C5",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.005933, 105.844255",
+    "display_name": "NHÀ XE C5"
+  },
+  {
+    "parking_id": 11,
+    "name": "BÃI XE C9",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.005432, 105.842266",
+    "display_name": "BÃI XE C9"
+  },
+  {
+    "parking_id": 12,
+    "name": "BÃI XE C2",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.007266, 105.842067",
+    "display_name": "BÃI XE C2"
+  },
+  {
+    "parking_id": 13,
+    "name": "BÃI XE C1",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.007305, 105.843073",
+    "display_name": "BÃI XE C1"
+  },
+  {
+    "parking_id": 14,
+    "name": "BÃI XE C1",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.007147, 105.842786",
+    "display_name": "BÃI XE C1"
+  },
+  {
+    "parking_id": 15,
+    "name": "BÃI XE C1",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.007311, 105.843073",
+    "display_name": "BÃI XE C1"
+  },
+  {
+    "parking_id": 16,
+    "name": "BÃI XE C7",
+    "open_hour": "6:00-21:00",
+    "coordinate": "21.005494, 105.845486",
+    "display_name": "BÃI XE C7"
+  }
+]

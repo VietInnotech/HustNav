@@ -1,0 +1,10 @@
+{
+  "building_id": 12,
+  "name": "C4",
+  "type": "UNI_BUILDING",
+  "total_floor": 3,
+  "coordinate": "21.006172,105.844062",
+  "gg_map": null,
+  "image": "/building_images/uni_building/C4.webp",
+  "display_name": "C4"
+}

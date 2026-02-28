@@ -1,0 +1,10 @@
+{
+  "building_id": 51,
+  "name": "KTX B5b",
+  "type": "UNI_OTHER_BUILDING",
+  "total_floor": null,
+  "coordinate": "21.006588, 105.846908",
+  "gg_map": null,
+  "image": "/building_images/uni_other_building/KTX.webp",
+  "display_name": "KTX B5b"
+}

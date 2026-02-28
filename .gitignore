@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Env
+.env
+
+# Local planning/work notes
+.mobius/
+
+# Build artifacts
+build/
+dist/
+*.apk
+*.aab
+
+# Logs
+*.log

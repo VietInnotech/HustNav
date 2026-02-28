@@ -1,0 +1,930 @@
+{
+  "version": 8,
+  "metadata": {
+    "mapbox:autocomposite": true,
+    "mapbox:type": "template",
+    "mapbox:sdk-support": {
+      "js": "3.11.0",
+      "android": "11.12.0",
+      "ios": "11.12.0"
+    },
+    "mapbox:thumb": "data:image/webp;base64,UklGRvwBAABXRUJQVlA4WAoAAAAwAAAAOwAAOwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDhMDQAAAC87wA4QBxAREYiI/gcA",
+    "mapbox:uiParadigm": "layers"
+  },
+  "sources": {
+    "map26maptiler": {
+      "type": "vector",
+      "tiles": [
+        "https://tilerhustmap.cherry.id.vn/data/map3tip/{z}/{x}/{y}.pbf"
+      ],
+      "minzoom": 16,
+      "maxzoom": 18
+    }
+  },
+  "sprite": "/style/sprite/sprite",
+  "glyphs": "/fonts/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "multipolygons",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#ffffff"
+      }
+    },
+    {
+      "id": "basearea",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "name"
+        ],
+        [
+          "Đại học Bách khoa Hà Nội"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#f3e9d2"
+      }
+    },
+    {
+      "id": "carpark base",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_car_parking"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#c6dabf"
+      }
+    },
+    {
+      "id": "carpark icon",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_car_parking"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#7885a6",
+        "fill-pattern": "smallsvgcar1",
+        "fill-opacity": 0.59
+      }
+    },
+    {
+      "id": "motorpark base",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_motor_parking"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#c6dabf"
+      }
+    },
+    {
+      "id": "motorpark icon",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_motor_parking"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-pattern": "parking2 (4",
+        "fill-opacity": 0.48
+      }
+    },
+    {
+      "id": "uni_no_show",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_no_show"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#A3AFD0"
+      }
+    },
+    {
+      "id": "uni_other_building",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "types"
+          ],
+          [
+            "uni_other_building"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "sport"
+          ],
+          [
+            "basketball"
+          ],
+          false,
+          true
+        ]
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#43576b"
+      }
+    },
+    {
+      "id": "uni_building",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_building",
+          "DEMO uni_building"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#1b3855"
+      }
+    },
+    {
+      "id": "dorm",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "building"
+        ],
+        [
+          "dormitory"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#43576b"
+      }
+    },
+    {
+      "id": "soccer",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "sport"
+        ],
+        [
+          "soccer"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#33a02c"
+      }
+    },
+    {
+      "id": "soccer icon",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "sport"
+        ],
+        [
+          "soccer"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#33a02c",
+        "fill-pattern": "soccervsg small 2",
+        "fill-opacity": 0.34
+      }
+    },
+    {
+      "id": "basketball base",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "sport"
+        ],
+        [
+          "basketball"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#f3a353"
+      }
+    },
+    {
+      "id": "basketball icon",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "sport"
+        ],
+        [
+          "basketball"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#f3a353",
+        "fill-pattern": "smallbasketball3",
+        "fill-opacity": 0.51
+      }
+    },
+    {
+      "id": "soil",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "other_tags"
+        ],
+        [
+          "\"highway\"=>\"pedestrian\",\"surface\"=>\"concrete\"",
+          "\"highway\"=>\"pedestrian\",\"surface\"=>\"paving_stones\"",
+          "\"highway\"=>\"pedestrian\""
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#88d498"
+      }
+    },
+    {
+      "id": "grass",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "landuse"
+        ],
+        [
+          "grass"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#1a936f"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "metadata": {
+        "mapbox:group": "76662fa1ac3e3636d138bb06a84aec07"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "natural"
+        ],
+        [
+          "water"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-outline-color": "#231f1f",
+        "fill-color": "#63b2ee"
+      }
+    },
+    {
+      "id": "primary_primarylink",
+      "type": "line",
+      "metadata": {
+        "mapbox:group": "93490c66dad98193a526684f3aaf15be"
+      },
+      "source": "map26maptiler",
+      "source-layer": "lines",
+      "filter": [
+        "match",
+        [
+          "get",
+          "highway"
+        ],
+        [
+          "primary",
+          "primary_link"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#9e9e9e",
+        "line-width": 12
+      }
+    },
+    {
+      "id": "secondary",
+      "type": "line",
+      "metadata": {
+        "mapbox:group": "93490c66dad98193a526684f3aaf15be"
+      },
+      "source": "map26maptiler",
+      "source-layer": "lines",
+      "filter": [
+        "match",
+        [
+          "get",
+          "highway"
+        ],
+        [
+          "secondary"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#858585",
+        "line-width": 4
+      }
+    },
+    {
+      "id": "lineqgis1-2y6o2a copy 1",
+      "type": "line",
+      "metadata": {
+        "mapbox:group": "93490c66dad98193a526684f3aaf15be"
+      },
+      "source": "map26maptiler",
+      "source-layer": "lines",
+      "filter": [
+        "match",
+        [
+          "get",
+          "highway"
+        ],
+        [
+          "footway",
+          "service"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "line-width": 0.7,
+        "line-dasharray": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "id": "multilineqgis1-3ipd6i",
+      "type": "line",
+      "metadata": {
+        "mapbox:group": "93490c66dad98193a526684f3aaf15be"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multilines",
+      "paint": {
+        "line-color": "#f7f7f7"
+      }
+    },
+    {
+      "id": "tree",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "points",
+      "filter": [
+        "match",
+        [
+          "get",
+          "other_tags"
+        ],
+        [
+          "\"natural\"=>\"tree\""
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-font": [
+          "Montserrat Medium"
+        ],
+        "icon-image": "greensmalltree",
+        "icon-size": 2
+      },
+      "paint": {}
+    },
+    {
+      "id": "pointsfromqgis1-dlyt58 copy 2",
+      "type": "circle",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "points",
+      "filter": [
+        "match",
+        [
+          "get",
+          "other_tags"
+        ],
+        [
+          "\"natural\"=>\"tree\""
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "circle-color": "#2e862d",
+        "circle-opacity": 0.79,
+        "circle-blur": 0.3,
+        "circle-stroke-color": "#ffffff",
+        "circle-radius": 7
+      }
+    },
+    {
+      "id": "point_name",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "points",
+      "filter": [
+        "match",
+        [
+          "get",
+          "name"
+        ],
+        [
+          "KOPee coffee",
+          "170-172 Lê Thanh Nghị",
+          "Nhà thuốc số 5 Long Tâm",
+          "Nhà thuốc Long Tâm",
+          "Cầu Dền",
+          "VietinBank",
+          "DongA Bank",
+          "Cà Phê Fruits With Jogurt",
+          "Cà Phê Góc Phố",
+          "Bún Ốc Chuối Đậu",
+          "Tạp hoá @",
+          "tạp hoá",
+          "Tạp hoá",
+          "Cửa Hàng Linh Kiện 69",
+          "Vietcombank",
+          "Viettel",
+          "58 Lê Thanh Nghị",
+          "BIDV",
+          "Tượng thầy Nguyễn Sanh Dạn",
+          "Agribank",
+          "TNGo - Số 72 Trần Đại Nghĩa",
+          "Cửa Hàng Mắt Kính Nam Hải",
+          "Skyline Vmac",
+          "Cửa Hàng Balô MITI",
+          "Cà Phê Maxx",
+          "Tuấn anh",
+          "Phòng giao dịch ngân hàng TMCP ngoại thương Việt Nam",
+          "Thang Long Tech Co., Ltd",
+          "Thành",
+          "Cửa hàng xăng dầu Bách Khoa",
+          "Đài phun nước Kim Tự Tháp",
+          "Techcombank",
+          "Lotteria",
+          "Vinaphone",
+          "175-177 Giải Phóng",
+          "Siêu thị mini Nam Phong",
+          "Thành Loan",
+          "Trung Barber Shop",
+          "TNGo - Số 55 Giải Phóng",
+          "Bách Khoa",
+          "Bách khoa hội xá quán",
+          "Nhà hàng Hải Yến Bách Khoa",
+          "Cửa Hàng Tự Chọn GT Mart",
+          "PNJ",
+          "Skymap High Technology Co., Ltd.",
+          "ToCoToCo",
+          "TNGo - Số 17 đường Giải Phóng",
+          "Sacombank",
+          "Cửa Hàng Nội Thất Lovehome Shop",
+          "Tượng đài Sinh viên lên đường bảo vệ Tổ quốc",
+          "60 Lê Thanh Nghị",
+          "Vm+ 106 nguyễn hiền",
+          "Bưu cục Bách Khoa",
+          "95 Lê Thanh Nghị",
+          "Popeyes",
+          "Bách Khoa Sport",
+          "MB",
+          "TNGo - Số 75 Trần Đại Nghĩa",
+          "Cafe Mộc",
+          "Khoa Việt Nam học và Tiếng Việt, Trường Đại học Khoa học Xã hội và Nhân văn",
+          "Western Union",
+          "Đối diện B13 Ký Túc Xá Bách Khoa",
+          "Sân Bóng chuyền",
+          "Sân Bóng rổ"
+        ],
+        false,
+        true
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_eng"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-size": 12,
+        "text-font": [
+          "Montserrat Medium"
+        ]
+      },
+      "paint": {
+        "text-color": "#ffffff",
+        "text-halo-color": "#000000",
+        "text-halo-width": 0.5
+      }
+    },
+    {
+      "id": "all_other_building",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "name"
+        ],
+        [
+          "Đại học Bách khoa Hà Nội"
+        ],
+        false,
+        true
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_eng"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-size": 13,
+        "text-max-width": 7,
+        "text-font": [
+          "Montserrat SemiBold"
+        ],
+        "symbol-placement": "point",
+        "text-allow-overlap": false
+      },
+      "paint": {
+        "text-color": "#ffffff",
+        "text-halo-color": "#000000",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "uni_building_name",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "multipolygons",
+      "filter": [
+        "match",
+        [
+          "get",
+          "types"
+        ],
+        [
+          "uni_building"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "coalesce",
+            [
+              "get",
+              "name_eng"
+            ],
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-size": 12,
+        "text-max-width": 7,
+        "text-font": [
+          "Montserrat ExtraBold"
+        ]
+      },
+      "paint": {
+        "text-color": "#ffffff",
+        "text-halo-color": "#000000",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "parabol",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "points",
+      "filter": [
+        "match",
+        [
+          "get",
+          "name"
+        ],
+        [
+          "Cổng Parabol Đại học Bách Khoa (cột sau)",
+          "Cổng Parabol Đại học Bách Khoa (cột trước)"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "coalesce",
+            [
+              "get",
+              "name_eng"
+            ],
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Montserrat Medium"
+        ],
+        "text-size": 12
+      },
+      "paint": {}
+    },
+    {
+      "id": "road name",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "lines",
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "coalesce",
+            [
+              "get",
+              "name_eng"
+            ],
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Montserrat Medium"
+        ],
+        "symbol-placement": "line-center",
+        "text-size": 13
+      },
+      "paint": {
+        "text-color": "#5f402b"
+      }
+    },
+    {
+      "id": "C7_garage",
+      "type": "symbol",
+      "metadata": {
+        "mapbox:group": "39260b8cbb5901aaf915eb3e17be65d3"
+      },
+      "source": "map26maptiler",
+      "source-layer": "garages",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_eng"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-size": 14,
+        "text-font": [
+          "Montserrat Medium"
+        ]
+      },
+      "paint": {
+        "text-color": "#ffffff",
+        "text-halo-color": "#000000",
+        "text-halo-width": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "room_id": 250,
+    "room_code": "C5-10 | 101",
+    "capacity": null,
+    "floor_num": 1,
+    "name_small": "PHÒNG THÍ NGHIỆM",
+    "name_big": "CÔNG NGHỆ CAN",
+    "type": "LAB",
+    "phone_num": null,
+    "email": null,
+    "website": null,
+    "display_name": null
+  },
+  {
+    "room_id": 251,
+    "room_code": "C5-10 | 102",
+    "capacity": null,
+    "floor_num": 1,
+    "name_small": "PHÒNG THÍ NGHIỆM",
+    "name_big": "NĂNG LƯỢNG TỪ CHẤT THẢI",
+    "type": "LECTURE",
+    "phone_num": null,
+    "email": null,
+    "website": null,
+    "display_name": null
+  },
+  {
+    "room_id": 252,
+    "room_code": "C5-10 | 104",
+    "capacity": null,
+    "floor_num": 1,
+    "name_small": "BỘ MÔN MÁY & THIẾT BỊ CN HÓA CHẤT",
+    "name_big": "PHÒNG THÍ NGHIỆM",
+    "type": "OFFICE",
+    "phone_num": null,
+    "email": null,
+    "website": null,
+    "display_name": null
+  },
+  {
+    "room_id": 253,
+    "room_code": "C5-10 | 106",
+    "capacity": null,
+    "floor_num": 1,
+    "name_small": "VIỆN VẬT LÝ KỸ THUẬT",
+    "name_big": "BAN GIÁM ĐỐC",
+    "type": "OFFICE",
+    "phone_num": null,
+    "email": null,
+    "website": null,
+    "display_name": null
+  }
+]

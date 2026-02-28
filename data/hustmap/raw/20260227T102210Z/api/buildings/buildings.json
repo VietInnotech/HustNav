@@ -1,0 +1,692 @@
+[
+  {
+    "building_id": 1,
+    "name": "D3",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004768,105.845005",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D3.webp",
+    "display_name": "D3"
+  },
+  {
+    "building_id": 2,
+    "name": "NHÀ T",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004023,105.849035",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/nhaT.webp",
+    "display_name": "NHÀ T"
+  },
+  {
+    "building_id": 3,
+    "name": "C2",
+    "type": "UNI_BUILDING",
+    "total_floor": 2,
+    "coordinate": "21.006396,105.842311",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C2.webp",
+    "display_name": "C2"
+  },
+  {
+    "building_id": 4,
+    "name": "D8",
+    "type": "UNI_BUILDING",
+    "total_floor": 11,
+    "coordinate": "21.003937,105.842667",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D8.webp",
+    "display_name": "D8"
+  },
+  {
+    "building_id": 5,
+    "name": "D7",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004089,105.844911",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "D7"
+  },
+  {
+    "building_id": 6,
+    "name": "C1",
+    "type": "UNI_BUILDING",
+    "total_floor": 4,
+    "coordinate": "21.007049,105.843148",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C1.webp",
+    "display_name": "C1"
+  },
+  {
+    "building_id": 7,
+    "name": "C10",
+    "type": "UNI_BUILDING",
+    "total_floor": 4,
+    "coordinate": "21.005447,105.844074",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C10.webp",
+    "display_name": "C10"
+  },
+  {
+    "building_id": 8,
+    "name": "D6",
+    "type": "UNI_BUILDING",
+    "total_floor": 4,
+    "coordinate": "21.004326,105.84271",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D6.webp",
+    "display_name": "D6"
+  },
+  {
+    "building_id": 9,
+    "name": "THƯ VIỆN TẠ QUANG BỬU",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004451,105.844111",
+    "gg_map": null,
+    "image": "/building_images/uni_building/TVTQB.webp",
+    "display_name": "THƯ VIỆN TẠ QUANG BỬU"
+  },
+  {
+    "building_id": 10,
+    "name": "C9",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0058473,105.842165",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C9"
+  },
+  {
+    "building_id": 11,
+    "name": "C3",
+    "type": "UNI_BUILDING",
+    "total_floor": 3,
+    "coordinate": "21.006561,105.844029",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C3.webp",
+    "display_name": "C3"
+  },
+  {
+    "building_id": 12,
+    "name": "C4",
+    "type": "UNI_BUILDING",
+    "total_floor": 3,
+    "coordinate": "21.006172,105.844062",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C4.webp",
+    "display_name": "C4"
+  },
+  {
+    "building_id": 13,
+    "name": "C5",
+    "type": "UNI_BUILDING",
+    "total_floor": 4,
+    "coordinate": "21.005774,105.844028",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C5.webp",
+    "display_name": "C5"
+  },
+  {
+    "building_id": 14,
+    "name": "C6",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006193,105.845011",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C6"
+  },
+  {
+    "building_id": 15,
+    "name": "C1B - BAN TUYỂN SINH - HƯỚNG NGHIỆP",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006949,105.84418",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C1B - BAN TUYỂN SINH - HƯỚNG NGHIỆP"
+  },
+  {
+    "building_id": 16,
+    "name": "NHÀ B1",
+    "type": "UNI_BUILDING",
+    "total_floor": 11,
+    "coordinate": "21.00448,105.846599",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ B1"
+  },
+  {
+    "building_id": 17,
+    "name": "D3-5",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004555,105.845296",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D3-5.webp",
+    "display_name": "D3-5"
+  },
+  {
+    "building_id": 18,
+    "name": "C3B",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0066245,105.844872",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/c3b.webp",
+    "display_name": "C3B"
+  },
+  {
+    "building_id": 19,
+    "name": "C15",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006041,105.845414",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C15"
+  },
+  {
+    "building_id": 20,
+    "name": "C10B",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0053784,105.8444977",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C10B"
+  },
+  {
+    "building_id": 21,
+    "name": "ITIMS",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0055047,105.8435648",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "ITIMS"
+  },
+  {
+    "building_id": 22,
+    "name": "NHÀ B4",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0059776,105.8480733",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ B4"
+  },
+  {
+    "building_id": 23,
+    "name": "D2A",
+    "type": "UNI_BUILDING",
+    "total_floor": 2,
+    "coordinate": "21.004849,105.842547",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D2A.webp",
+    "display_name": "D2A"
+  },
+  {
+    "building_id": 24,
+    "name": "D2C-TRUNG TÂM VIỆT ĐỨC",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004724,105.843178",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "D2C-TRUNG TÂM VIỆT ĐỨC"
+  },
+  {
+    "building_id": 25,
+    "name": "HUST DIGITAL HUB",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004731, 105.843294",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "HUST DIGITAL HUB"
+  },
+  {
+    "building_id": 26,
+    "name": "D4",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004215,105.842104",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "D4"
+  },
+  {
+    "building_id": 27,
+    "name": "D2B",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004805,105.842829",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "D2B"
+  },
+  {
+    "building_id": 28,
+    "name": "NHÀ A",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.00195,105.848809",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ A"
+  },
+  {
+    "building_id": 29,
+    "name": "C4b",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0063533,105.8443491",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C4b"
+  },
+  {
+    "building_id": 30,
+    "name": "C7",
+    "type": "UNI_BUILDING",
+    "total_floor": 8,
+    "coordinate": "21.005618,105.845062",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C7.webp",
+    "display_name": "C7"
+  },
+  {
+    "building_id": 31,
+    "name": "D5",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.004342,105.844934",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "D5"
+  },
+  {
+    "building_id": 32,
+    "name": "D9",
+    "type": "UNI_BUILDING",
+    "total_floor": 5,
+    "coordinate": "21.003821,105.844148",
+    "gg_map": null,
+    "image": "/building_images/uni_building/D9.webp",
+    "display_name": "D9"
+  },
+  {
+    "building_id": 33,
+    "name": "BỂ BƠI BÁCH KHOA",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003476,105.84717",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/beboibk.webp",
+    "display_name": "BỂ BƠI BÁCH KHOA"
+  },
+  {
+    "building_id": 34,
+    "name": "HỘI TRƯỜNG CAO ĐẰNG NGHỀ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.00278,105.847232",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "HỘI TRƯỜNG CAO ĐẰNG NGHỀ"
+  },
+  {
+    "building_id": 35,
+    "name": "NHÀ C",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.002379,105.846729",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ C"
+  },
+  {
+    "building_id": 36,
+    "name": "NHÀ THI ĐẤU BÁCH KHOA",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003188,105.846776",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ THI ĐẤU BÁCH KHOA"
+  },
+  {
+    "building_id": 37,
+    "name": "KTX B10",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0052886,105.8475331",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B10"
+  },
+  {
+    "building_id": 38,
+    "name": "KTX B8",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005246,105.846104",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B8"
+  },
+  {
+    "building_id": 39,
+    "name": "KTX B3",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0056156,105.8476327",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B3"
+  },
+  {
+    "building_id": 40,
+    "name": "KTX B7",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006047, 105.846094",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B7"
+  },
+  {
+    "building_id": 41,
+    "name": "KTX B6",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006464, 105.846152",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B6"
+  },
+  {
+    "building_id": 42,
+    "name": "KTX B5",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006417, 105.846894",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B5"
+  },
+  {
+    "building_id": 43,
+    "name": "KTX B13",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006594, 105.847669",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B13"
+  },
+  {
+    "building_id": 44,
+    "name": "KTX B9",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006012, 105.846884",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B9"
+  },
+  {
+    "building_id": 45,
+    "name": "Nhà TC",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.002763,105.84647",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "Nhà TC"
+  },
+  {
+    "building_id": 46,
+    "name": "Nhà A17",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003877,105.847597",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "Nhà A17"
+  },
+  {
+    "building_id": 47,
+    "name": "KTX B7bis",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005655, 105.84609",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B7bis"
+  },
+  {
+    "building_id": 48,
+    "name": "SÂN BÓNG ĐÁ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005749, 105.84686",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "SÂN BÓNG ĐÁ"
+  },
+  {
+    "building_id": 49,
+    "name": "SÂN BÓNG RỔ KTX",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005836, 105.846185",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/sanbongro.webp",
+    "display_name": "SÂN BÓNG RỔ KTX"
+  },
+  {
+    "building_id": 50,
+    "name": "NHÀ CỰU SINH VIÊN BÁCH KHOA",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004703,105.8435",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ CỰU SINH VIÊN BÁCH KHOA"
+  },
+  {
+    "building_id": 51,
+    "name": "KTX B5b",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006588, 105.846908",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B5b"
+  },
+  {
+    "building_id": 52,
+    "name": "TRƯỜNG CAO ĐẲNG NGHỀ BÁCH KHOA HÀ NỘI",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003084,105.847597",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "TRƯỜNG CAO ĐẲNG NGHỀ BÁCH KHOA HÀ NỘI"
+  },
+  {
+    "building_id": 53,
+    "name": "NHÀ E",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003706,105.848213",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ E"
+  },
+  {
+    "building_id": 54,
+    "name": "KTX A2",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.002873,105.848927",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX A2"
+  },
+  {
+    "building_id": 55,
+    "name": "KTX A3",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.003221,105.848577",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX A3"
+  },
+  {
+    "building_id": 56,
+    "name": "NHÀ ĂN A1-5",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.004378,105.847593",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ ĂN A1-5"
+  },
+  {
+    "building_id": 57,
+    "name": "HỘI TRƯỜNG B6",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006226, 105.846195",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "HỘI TRƯỜNG B6"
+  },
+  {
+    "building_id": 58,
+    "name": "SÂN VẬN ĐỘNG BÁCH KHOA",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.002247,105.847828",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/svdbk.webp",
+    "display_name": "SÂN VẬN ĐỘNG BÁCH KHOA"
+  },
+  {
+    "building_id": 59,
+    "name": "SÂN BÓNG ĐÁ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005749, 105.84686",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "SÂN BÓNG ĐÁ"
+  },
+  {
+    "building_id": 60,
+    "name": "NHÀ TRUNG TÂM PHỤC VỤ TỔNG HỢP BÁCH KHOA",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.005239,105.846942",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "NHÀ TRUNG TÂM PHỤC VỤ TỔNG HỢP BÁCH KHOA"
+  },
+  {
+    "building_id": 61,
+    "name": "CĂNG TIN B5-9",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006238, 105.847127",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "CĂNG TIN B5-9"
+  },
+  {
+    "building_id": 62,
+    "name": "TRUNG TÂM Y TẾ-TRẠM XÁ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.0058797, 105.8475588",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "TRUNG TÂM Y TẾ-TRẠM XÁ"
+  },
+  {
+    "building_id": 63,
+    "name": "SIM THẺ,TẠP HÓA, GIẶT LÀ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006234, 105.846446",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "SIM THẺ,TẠP HÓA, GIẶT LÀ"
+  },
+  {
+    "building_id": 64,
+    "name": "KTX B13B",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006737, 105.847675",
+    "gg_map": null,
+    "image": "/building_images/uni_other_building/KTX.webp",
+    "display_name": "KTX B13B"
+  },
+  {
+    "building_id": 65,
+    "name": "HỐ CÁT NÉM LỰU ĐẠN",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.006318, 105.847571",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "HỐ CÁT NÉM LỰU ĐẠN"
+  },
+  {
+    "building_id": 66,
+    "name": "SÂN BÓNG RỔ",
+    "type": "UNI_OTHER_BUILDING",
+    "total_floor": null,
+    "coordinate": "21.002969,105.848042",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "SÂN BÓNG RỔ"
+  },
+  {
+    "building_id": 67,
+    "name": "C3-4",
+    "type": "UNI_BUILDING",
+    "total_floor": 3,
+    "coordinate": "21.006561, 105.844029",
+    "gg_map": null,
+    "image": "/building_images/uni_building/C3-4.webp",
+    "display_name": "C3-4"
+  },
+  {
+    "building_id": 68,
+    "name": "C4-5",
+    "type": "UNI_BUILDING",
+    "total_floor": 3,
+    "coordinate": "21.005972, 105.843767",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C4-5"
+  },
+  {
+    "building_id": 69,
+    "name": "C5-10",
+    "type": "UNI_BUILDING",
+    "total_floor": 1,
+    "coordinate": "21.00562,105.843711",
+    "gg_map": null,
+    "image": "/building_images/uni_building/waiting.webp",
+    "display_name": "C5-10"
+  }
+]

@@ -1,0 +1,99 @@
+# AGENTS.md
+
+This file defines how coding agents should operate in the `HustNav` repository.
+
+## Project Overview
+`HustNav` is a campus navigation platform for HUST with two user channels:
+- Offline-first Android kiosk (on campus)
+- Public online web map (internet-facing, read-only)
+
+Core stack target:
+- Android kiosk app
+- Public web app
+- FastAPI backend services
+- PostgreSQL authoritative data store
+- Admin web panel for dataset management
+
+## Product Invariants (Do Not Violate)
+1. Kiosk navigation must work offline after dataset sync.
+2. Kiosk start position is fixed for PoC.
+3. Runtime UX for PoC is bilingual (Vietnamese + English).
+4. Runtime must not use automatic translation fallback; localization content is explicit data.
+5. Route correctness and reliability are higher priority than visual polish.
+6. Admin/write surfaces must not be exposed publicly.
+7. Public web uses read-only API surface only.
+8. PoC uses fully self-hosted deployment.
+9. Current testing stage is local-only hosting (`localhost`/LAN) until explicitly changed.
+10. Project docs stay English unless user explicitly requests bilingual docs.
+11. PoC floor layer must cover all discovered building floors from baseline source metadata.
+
+## Source-of-Truth Docs
+Before coding, read in this order:
+1. `Brief.md`
+2. `PRD.md`
+3. `PLANS.md` (for high-risk or multi-step changes)
+
+If requirements conflict, use this precedence:
+1. Latest user request
+2. `PRD.md`
+3. `Brief.md`
+
+## Engineering Rules
+- Prefer small, reversible changes over broad rewrites.
+- Keep business logic deterministic and testable.
+- Do not hardcode campus entities in logic; use data-driven configs.
+- Keep routing and sync behavior resilient to malformed data.
+- Add or update tests for changed logic unless explicitly asked not to.
+- Do not introduce cloud-only dependencies for kiosk runtime-critical features.
+- Treat external data sources (for example `hustmap.com`) as reference input; verify before shipping.
+- Keep extracted full-map baseline (`data/hustmap/raw/latest`) usable for seed/bootstrap flows.
+- Keep all extracted buildings and associated rooms included in PoC baseline unless user narrows scope.
+- Build floor catalog from source metadata and keep all discovered floors in scope for PoC.
+- For `web-app` and `admin-web`, use Bun as default JS package manager/runtime.
+
+## Architecture Guardrails
+
+### Routing and Graph Data
+- Keep indoor and outdoor routing in a shared graph abstraction.
+- Entrance nodes must bridge outdoor and indoor graph segments.
+- Edge weights must remain explicit and explainable.
+- If no valid route exists, return structured failure state.
+
+### Kiosk Offline Data and Sync
+- Local kiosk dataset is authoritative at runtime.
+- New datasets must be validated before activation (version + checksum).
+- Dataset activation must be atomic and rollback-safe.
+- Failed sync must never break existing offline functionality.
+
+### Public Web and Public API
+- Public endpoints are read-only.
+- Public API must be rate-limited and observable.
+- Cache static and map resources via self-hosted reverse proxy where safe.
+- Enforce CORS only for allowed web origins.
+- In current stage, run web/API locally for testing before internet exposure.
+
+### Security
+- Admin surfaces require authentication.
+- Admin/write API defaults to private network exposure.
+- Public web/API uses HTTPS.
+- Never store plaintext secrets in committed files.
+
+## Suggested Repository Layout
+If creating new modules, prefer this structure:
+- `android-app/` kiosk app code
+- `web-app/` public web client
+- `backend/` API and sync/export services
+- `admin-web/` admin interface
+- `data/` schema and dataset artifacts
+- `docs/` architecture and ops docs
+
+## Definition of Done (Per Change)
+1. Requirement traceable to `PRD.md` (or explicit user ask).
+2. Code handles both happy path and failure path.
+3. Relevant tests or validation steps executed and reported.
+4. Docs/config updated when behavior/contracts change.
+5. No regression to kiosk offline routing capability.
+6. No accidental exposure of admin/write endpoints to public internet.
+
+## Planning Requirement
+For multi-component, risky, or unclear changes, create a plan following `PLANS.md` before implementation. Keep plan files in `.mobius/` and do not commit them.

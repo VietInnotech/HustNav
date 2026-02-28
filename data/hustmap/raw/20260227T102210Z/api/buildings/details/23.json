@@ -1,0 +1,10 @@
+{
+  "building_id": 23,
+  "name": "D2A",
+  "type": "UNI_BUILDING",
+  "total_floor": 2,
+  "coordinate": "21.004849,105.842547",
+  "gg_map": null,
+  "image": "/building_images/uni_building/D2A.webp",
+  "display_name": "D2A"
+}

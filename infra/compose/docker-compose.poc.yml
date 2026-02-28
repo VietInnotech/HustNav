@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: hustnav
+      POSTGRES_USER: hustnav
+      POSTGRES_PASSWORD: hustnav
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend-private:
+    image: hustnav/backend:dev
+    environment:
+      APP_MODE: private
+      DATABASE_URL: postgresql://hustnav:hustnav@postgres:5432/hustnav
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  backend-public:
+    image: hustnav/backend:dev
+    environment:
+      APP_MODE: public
+      DATABASE_URL: postgresql://hustnav:hustnav@postgres:5432/hustnav
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  admin-web:
+    image: hustnav/admin-web:dev
+    environment:
+      API_BASE_URL: http://backend-private:8000
+    depends_on:
+      - backend-private
+    restart: unless-stopped
+
+  web-app:
+    image: hustnav/web-app:dev
+    environment:
+      PUBLIC_API_BASE_URL: http://backend-public:8000
+    depends_on:
+      - backend-public
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - web-app
+      - backend-public
+      - admin-web
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
