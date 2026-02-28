@@ -1,6 +1,7 @@
 # Project Layout
 
 ## Top-Level Structure
+
 - `android-app/`: offline-first kiosk client (bilingual UI)
 - `web-app/`: public read-only web app (bilingual UI)
 - `admin-web/`: private admin UI (form/table-first)
@@ -11,6 +12,7 @@
 - `scripts/`: data and tooling automation scripts
 
 ## Key Backend Files
+
 ```
 backend/
   app/
@@ -39,6 +41,7 @@ backend/
 ```
 
 ## Key Scripts
+
 ```
 scripts/
   import_mapbundle.py     Import map data via adapter pipeline (hustmap or custom)
@@ -54,6 +57,7 @@ scripts/
 ```
 
 ## Data Paths
+
 - Raw extracted map snapshots: `data/hustmap/raw/<tag>`
 - Latest snapshot pointer: `data/hustmap/raw/latest`
 - Promoted full-map seed baseline: `data/seed/hustmap_full_map`
@@ -61,9 +65,10 @@ scripts/
   - `manifest.json` — version, checksum, counts, created_at
   - `entities/buildings.json`, `floors.json`, `rooms.json`, `facilities.json`
   - `graph/nodes.json`, `edges.json`
-- Vector tile source for graph: `data/hustmap/raw/latest/map/tiles/map26maptiler/16/*/*
+- Vector tile source for graph: `data/hustmap/raw/latest/map/tiles/map26maptiler/16/_/_
 
 ## Infra Files
+
 ```
 infra/
   compose/
@@ -74,11 +79,13 @@ infra/
 ```
 
 ## Environment Plan
+
 - Local/dev: `.venv` + local compose stack (current testing target)
 - Staging: self-hosted private/public split
 - Production: self-hosted private/public split with HTTPS and backup
 
 ## Team Execution Notes
+
 - Keep modules independently testable to support lean team parallelism.
 - Prefer AI-agent-automatable tasks (schema generation, API scaffolds, test generation) with human review at boundaries.
 - Keep localization explicit in source data; do not add runtime auto-translation fallback.

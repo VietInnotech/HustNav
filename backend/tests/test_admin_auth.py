@@ -34,10 +34,10 @@ class TestAdminAuth:
     @mock.patch.dict(os.environ, {"ADMIN_JWT_SECRET": "test-secret-key"})
     def test_admin_ping_with_valid_token(self) -> None:
         # Need to reimport to pick up patched env
-        from backend.app.auth import create_admin_token
-
         # Reload the module-level constant
         import backend.app.auth as auth_mod
+        from backend.app.auth import create_admin_token
+
         original_secret = auth_mod.ADMIN_JWT_SECRET
         auth_mod.ADMIN_JWT_SECRET = "test-secret-key"
 

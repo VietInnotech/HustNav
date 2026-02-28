@@ -15,7 +15,7 @@ from collections.abc import Iterable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.routers import health, admin
+from backend.app.routers import admin, health
 
 
 def _normalize_origins(raw: str | None) -> list[str]:

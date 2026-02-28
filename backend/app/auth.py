@@ -45,8 +45,7 @@ def create_admin_token(subject: str = "admin") -> str:
     payload = {
         "sub": subject,
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc)
-            + timedelta(minutes=ADMIN_JWT_EXPIRE_MINUTES),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=ADMIN_JWT_EXPIRE_MINUTES),
     }
     return jwt.encode(payload, ADMIN_JWT_SECRET, algorithm=ADMIN_JWT_ALGORITHM)
 
@@ -69,9 +68,7 @@ def require_admin(
 
     token = credentials.credentials
     try:
-        payload = jwt.decode(
-            token, ADMIN_JWT_SECRET, algorithms=[ADMIN_JWT_ALGORITHM]
-        )
+        payload = jwt.decode(token, ADMIN_JWT_SECRET, algorithms=[ADMIN_JWT_ALGORITHM])
     except jwt.ExpiredSignatureError:
         raise AuthError("Token has expired")
     except jwt.InvalidTokenError:

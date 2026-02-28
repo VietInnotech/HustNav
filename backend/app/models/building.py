@@ -26,5 +26,9 @@ class Building(Base, TimestampMixin):
     # Source ID from hustmap for traceability
     source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, unique=True)
 
-    floors = relationship("Floor", back_populates="building", cascade="all, delete-orphan")
-    rooms = relationship("Room", back_populates="building", cascade="all, delete-orphan")
+    floors = relationship(
+        "Floor", back_populates="building", cascade="all, delete-orphan"
+    )
+    rooms = relationship(
+        "Room", back_populates="building", cascade="all, delete-orphan"
+    )
