@@ -32,13 +32,18 @@ This document defines the standardized mapping stack for HustNav PoC v2.
 6. **Dataset Export**
    - Export versioned dataset bundle with checksum.
    - Include source and artifacts metadata in manifest when available.
-7. **Publish**
+7. **Bundle Export (for editing)**
+   - `make map-export-bundle EXPORT_DIR=data/bundles/<name>`
+   - Reconstructs a full `MapBundle v1` directory from DB + graph seed.
+   - Output is QGIS-editable; re-import via `map-build BUNDLE=...`.
+8. **Publish**
    - Validate candidate dataset.
    - Atomic symlink swap to `data/datasets/current`.
    - Retain `last-known-good` rollback pointer.
 
 ## Current Stack Components
 - Authoring/Input: QGIS-compatible GeoJSON bundle (`MapBundle v1`) and hustmap adapter.
+- Editing: Export DB→MapBundle (`export_mapbundle.py`), edit in QGIS, re-import via pipeline.
 - Storage: PostgreSQL 16 + PostGIS 3.4 (`geom` + GIST indexes) + `pg_trgm`.
 - Processing: Python scripts + SQLAlchemy/Alembic pipeline.
 - Rendering targets: MapLibre clients (Android + web).

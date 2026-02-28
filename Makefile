@@ -149,6 +149,12 @@ map-build: db-migrate
 	$(MAKE) dataset-build VERSION=$(VERSION) SOURCE_PROVIDER=$$SOURCE_PROVIDER SOURCE_VERSION=$$SOURCE_VERSION ARTIFACTS_FILE=$(ARTIFACTS_FILE); \
 	echo "Map build complete: $(VERSION)"
 
+map-export-bundle:
+	@if [ -z "$(EXPORT_DIR)" ]; then \
+		echo "Specify EXPORT_DIR=<path> (e.g. data/bundles/campus-v1)"; exit 1; \
+	fi
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/export_mapbundle.py $(EXPORT_DIR) $(if $(BUNDLE_NAME),--name "$(BUNDLE_NAME)",)
+
 map-package:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/package_map_assets.py --version $(VERSION) --output $(MAP_OUTPUT_DIR)
 
