@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HustNav Kiosk</string>
+    <string name="screen_search">Search</string>
+    <string name="screen_route">Route</string>
+    <string name="screen_diagnostics">Diagnostics</string>
+
+    <string name="hint_search">Search rooms, buildings, facilities</string>
+    <string name="label_start_node">Start node</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="action_route">Route</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_floor">Floor</string>
+    <string name="action_toggle_language">Toggle language</string>
+
+    <string name="message_loading">Loading…</string>
+    <string name="message_no_route">No route found</string>
+    <string name="message_select_destination">Select a destination first.</string>
+    <string name="message_routable_no">Destination is not linked to a graph node.</string>
+    <string name="message_sync_ok">Sync completed successfully.</string>
+    <string name="message_sync_unchanged">Dataset unchanged.</string>
+    <string name="message_sync_failed">Sync failed.</string>
+    <string name="error_invalid_start_node">Start node must be a valid number.</string>
+
+    <string name="label_destination">Destination</string>
+    <string name="label_distance">Distance</string>
+    <string name="label_dataset_version">Dataset version</string>
+    <string name="label_sync_status">Sync status</string>
+    <string name="label_active_floor">Active floor</string>
+    <string name="label_routing_reason">Routing reason</string>
+    <string name="label_language">Language</string>
+    <string name="lang_vi">Vietnamese</string>
+    <string name="lang_en">English</string>
+</resources>
+

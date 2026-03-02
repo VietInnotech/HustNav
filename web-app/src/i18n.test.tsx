@@ -30,6 +30,8 @@ const ALL_KEYS: TranslationKey[] = [
   "route.indoor",
   "route.floor",
   "route.clear",
+  "route.start_node",
+  "route.use_gps",
   "map.loading",
   "map.floor_select",
   "detail.building",

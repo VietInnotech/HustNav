@@ -48,7 +48,7 @@ This document defines the standardized mapping stack for HustNav PoC v2.
 
 - Authoring/Input: QGIS-compatible GeoJSON bundle (`MapBundle v1`) and hustmap adapter.
 - Editing: Export DB→MapBundle (`export_mapbundle.py`), edit in QGIS, re-import via pipeline.
-- Storage: PostgreSQL 16 + PostGIS 3.4 (`geom` + GIST indexes) + `pg_trgm`.
+- Storage: PostgreSQL 18 + PostGIS 3.6 (`geom` + GIST indexes) + `pg_trgm`.
 - Processing: Python scripts + SQLAlchemy/Alembic pipeline.
 - Rendering targets: MapLibre clients (Android + web).
 
@@ -110,7 +110,7 @@ HustNav uses an **all-vector** basemap approach with three map layers:
 
 - PMTiles repository: <https://github.com/protomaps/PMTiles>
 - PMTiles concepts/docs: <https://docs.protomaps.com/pmtiles/>
-- PostGIS manual (geometry + MVT): <https://postgis.net/docs/manual-3.4/postgis-en.html>
+- PostGIS manual (geometry + MVT): <https://postgis.net/docs/manual-3.6/postgis-en.html>
 - GeoJSON RFC 7946: <https://datatracker.ietf.org/doc/html/rfc7946>
 - JSON Schema draft 2020-12: <https://json-schema.org/draft/2020-12>
 - OSM Simple Indoor Tagging: <https://wiki.openstreetmap.org/wiki/Simple_Indoor_Tagging>

@@ -29,8 +29,9 @@ export function buildMapStyle(lang: "vi" | "en" = "vi"): StyleSpecification {
     version: 8,
     name: "HustNav Campus",
     glyphs:
-      "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
-    sprite: "https://protomaps.github.io/basemaps-assets/sprites/v4/light",
+      import.meta.env.VITE_GLYPHS_URL ??
+      "/fonts/{fontstack}/{range}.pbf",
+    sprite: import.meta.env.VITE_SPRITE_URL ?? "/sprites/light",
     sources: {
       [SOURCE.BASEMAP]: {
         type: "vector",

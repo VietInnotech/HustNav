@@ -41,8 +41,8 @@ edit spatial entities (nodes, edges, building geometries).
 
 | Table | Geometry column | Geometry type | Use |
 |---|---|---|---|
-| `graph_nodes` | `geom` | Point (SRID 4326) | Navigation graph nodes |
-| `graph_edges` | (no geom — join via nodes) | — | Edge weight/connectivity |
+| `nodes` | `geom` | Point (SRID 4326) | Navigation graph nodes |
+| `edges` | (no geom — join via nodes) | — | Edge weight/connectivity |
 | `buildings` | `geom` | MultiPolygon (SRID 4326) | Building footprints |
 | `facilities` | `geom` | Point (SRID 4326) | Facility locations |
 
@@ -57,7 +57,7 @@ edit spatial entities (nodes, edges, building geometries).
 ### Adding a layer
 
 1. In Browser, expand **PostgreSQL → HustNav Dev → public**.
-2. Double-click the table (e.g., `graph_nodes`) to add it as a layer.
+2. Double-click the table (e.g., `nodes`) to add it as a layer.
 3. QGIS auto-detects the geometry column and SRID.
 
 ---
@@ -66,7 +66,7 @@ edit spatial entities (nodes, edges, building geometries).
 
 ### Edit graph nodes
 
-1. Select the `graph_nodes` layer in the Layers panel.
+1. Select the `nodes` layer in the Layers panel.
 2. Click **Toggle Editing** (pencil icon) or press `Ctrl+E`.
 3. Use the tools:
    - **Add Point Feature** to create a new node (fill `graph_type`, `label`, `x`, `y`, `floor_id`, `building_id`).
@@ -78,7 +78,7 @@ edit spatial entities (nodes, edges, building geometries).
 
 Edges do not have geometry — they are defined by `from_node_id`/`to_node_id` references.
 
-1. Add `graph_edges` as a non-spatial table: **Layer → Add Layer → Add PostGIS Layers…** and select `graph_edges` (it will appear as a table without geometry).
+1. Add `edges` as a non-spatial table: **Layer → Add Layer → Add PostGIS Layers…** and select `edges` (it will appear as a table without geometry).
 2. Open the attribute table → toggle editing → add/edit rows.
 3. Set `from_node_id`, `to_node_id`, `weight`, and `bidirectional`.
 4. Save.
@@ -88,9 +88,9 @@ Edges do not have geometry — they are defined by `from_node_id`/`to_node_id` r
 ```sql
 SELECT e.id, e.weight, e.bidirectional,
        ST_MakeLine(n1.geom, n2.geom) AS geom
-FROM graph_edges e
-JOIN graph_nodes n1 ON e.from_node_id = n1.id
-JOIN graph_nodes n2 ON e.to_node_id = n2.id
+FROM edges e
+JOIN nodes n1 ON e.from_node_id = n1.id
+JOIN nodes n2 ON e.to_node_id = n2.id
 ```
 
 Add via **Layer → Add Layer → Add/Edit Virtual Layer…** and paste the SQL.

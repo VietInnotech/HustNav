@@ -7,10 +7,13 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
+from backend.app.env import load_project_env
 # Import all models so Alembic autogenerate detects them
 from backend.app.models import Base  # noqa: F401
 
 config = context.config
+
+load_project_env()
 
 # Override sqlalchemy.url from env var if set
 db_url = os.getenv("DATABASE_URL")

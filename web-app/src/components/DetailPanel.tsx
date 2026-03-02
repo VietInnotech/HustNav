@@ -63,13 +63,15 @@ export function DetailPanel({ item, onBack, onRoute }: DetailPanelProps) {
 
       <button
         className="detail-action"
-        disabled={!item.node_id}
+        disabled={!item.node_id || item.routable === false}
         onClick={() => item.node_id && onRoute(item.node_id)}
       >
-        {item.node_id ? t("detail.go_here") : t("route.no_route")}
+        {item.node_id && item.routable !== false
+          ? t("detail.go_here")
+          : t("route.no_route")}
       </button>
 
-      {!item.node_id && (
+      {(!item.node_id || item.routable === false) && (
         <p
           style={{
             marginTop: 8,
@@ -78,7 +80,7 @@ export function DetailPanel({ item, onBack, onRoute }: DetailPanelProps) {
             textAlign: "center",
           }}
         >
-          {t("route.no_route")}
+          {item.routing_reason ?? t("route.no_route")}
         </p>
       )}
     </div>

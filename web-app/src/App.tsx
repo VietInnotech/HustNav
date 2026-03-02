@@ -7,26 +7,24 @@
  * Bilingual UI with Vietnamese default (Invariant 3).
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { RouteResponse, SearchResultItem } from "./api";
-import { DetailPanel, MapView, RoutePanel, SearchBar } from "./components";
+import { DetailPanel, FloorSelector, MapView, RoutePanel, SearchBar } from "./components";
 import {
+  useBuilding,
   useBuildingsGeoJSON,
   useFacilitiesGeoJSON,
+  useNearestNode,
   useRoute,
 } from "./hooks/useApi";
 import { useI18n } from "./i18n";
 
 import "./styles.css";
 
-/** Kiosk origin node — used as default start for web route preview.
- *  This should match the configured kiosk start node in the dataset. */
-const DEFAULT_START_NODE_ID = 1;
-
 type ViewState = "search" | "detail" | "route";
 
 export function App() {
-  const { t, toggleLang } = useI18n();
+  const { t, toggleLang, lang } = useI18n();
 
   const [view, setView] = useState<ViewState>("search");
   const [selectedItem, setSelectedItem] = useState<SearchResultItem | null>(
@@ -34,12 +32,28 @@ export function App() {
   );
   const [routeData, setRouteData] = useState<RouteResponse | null>(null);
   const [mobileOpen, setMobileOpen] = useState(true);
+  const [startNodeId, setStartNodeId] = useState<string>("");
+  const [floorSelection, setFloorSelection] = useState<{
+    level: number;
+    url: string;
+    minLon: number;
+    minLat: number;
+    maxLon: number;
+    maxLat: number;
+  } | null>(null);
 
   const routeMutation = useRoute();
+  const nearestNodeMutation = useNearestNode();
 
   // Fetch building/facility GeoJSON for map data layers
   const { data: buildingsGeoJSON } = useBuildingsGeoJSON();
   const { data: facilitiesGeoJSON } = useFacilitiesGeoJSON();
+  const selectedBuildingId =
+    selectedItem?.entity_type === "building"
+      ? selectedItem.entity_id
+      : selectedItem?.building_id ?? null;
+  const selectedBuildingQuery = useBuilding(selectedBuildingId);
+  const selectedBuildingFloors = selectedBuildingQuery.data?.floors ?? [];
 
   // Derive a coordinate for the selected destination
   const selectedCoord = useCallback((): { lon: number; lat: number } | null => {
@@ -63,9 +77,11 @@ export function App() {
 
   const handleRouteRequest = useCallback(
     async (destinationNodeId: number) => {
+      const origin = Number.parseInt(startNodeId, 10);
+      if (!Number.isFinite(origin)) return;
       try {
         const result = await routeMutation.mutateAsync({
-          startNodeId: DEFAULT_START_NODE_ID,
+          startNodeId: origin,
           endNodeId: destinationNodeId,
         });
         setRouteData(result);
@@ -76,7 +92,7 @@ export function App() {
         // Error is captured by mutation state
       }
     },
-    [routeMutation],
+    [routeMutation, startNodeId],
   );
 
   const handleClearRoute = useCallback(() => {
@@ -85,30 +101,108 @@ export function App() {
     setMobileOpen(true);
   }, [selectedItem]);
 
+  const handleUseMyLocation = useCallback(() => {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const nearest = await nearestNodeMutation.mutateAsync({
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+          });
+          setStartNodeId(String(nearest.node_id));
+        } catch {
+          // ignored; surfaced by mutation state if needed
+        }
+      },
+      () => {
+        // user denied or unavailable
+      },
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 10000 },
+    );
+  }, [nearestNodeMutation]);
+
+  useEffect(() => {
+    // Resolve a best-effort default origin dynamically when app loads.
+    if (startNodeId) return;
+    nearestNodeMutation
+      .mutateAsync({ lat: 21.0045, lon: 105.8431 })
+      .then((nearest) => {
+        setStartNodeId(String(nearest.node_id));
+      })
+      .catch(() => {
+        // keep empty input; user can still provide start manually
+      });
+  }, [nearestNodeMutation, startNodeId]);
+
+  useEffect(() => {
+    // Floor overlay is scoped to currently selected building.
+    setFloorSelection(null);
+  }, [selectedBuildingId]);
+
+  const handleFloorChange = useCallback(
+    (_floorId: number, level: number) => {
+      const found = selectedBuildingFloors.find((f) => f.level === level);
+      if (
+        !found?.map_asset_path ||
+        found.overlay_min_lon == null ||
+        found.overlay_min_lat == null ||
+        found.overlay_max_lon == null ||
+        found.overlay_max_lat == null
+      ) {
+        setFloorSelection(null);
+        return;
+      }
+      setFloorSelection({
+        level,
+        url: found.map_asset_path,
+        minLon: found.overlay_min_lon,
+        minLat: found.overlay_min_lat,
+        maxLon: found.overlay_max_lon,
+        maxLat: found.overlay_max_lat,
+      });
+    },
+    [selectedBuildingFloors],
+  );
+
   /** Handle building marker click on map — transition to detail view. */
   const handleBuildingMapClick = useCallback(
     (buildingId: number) => {
+      const feature = buildingsGeoJSON?.features.find(
+        (f) => f.properties?.id === buildingId,
+      );
+      const entranceNodeId =
+        typeof feature?.properties?.entrance_node_id === "number"
+          ? feature.properties.entrance_node_id
+          : null;
       const item: SearchResultItem = {
         entity_type: "building",
         entity_id: buildingId,
+        building_id: buildingId,
         label:
-          buildingsGeoJSON?.features.find(
-            (f) => f.properties?.id === buildingId,
-          )?.properties?.name ?? `Building ${buildingId}`,
+          (lang === "vi"
+            ? feature?.properties?.display_name ??
+              feature?.properties?.name_vi ??
+              feature?.properties?.name
+            : feature?.properties?.name_en ?? feature?.properties?.name) ??
+          `Building ${buildingId}`,
         label_secondary:
-          buildingsGeoJSON?.features.find(
-            (f) => f.properties?.id === buildingId,
-          )?.properties?.name_en ?? null,
+          (lang === "vi"
+            ? feature?.properties?.name_en
+            : feature?.properties?.name_vi) ?? null,
         building_name: null,
         floor_level: null,
-        node_id: null,
+        node_id: entranceNodeId,
+        routable: entranceNodeId != null,
+        routing_reason:
+          entranceNodeId != null ? null : "Building has no entrance node",
         score: 1,
       };
       setSelectedItem(item);
       setView("detail");
       setMobileOpen(true);
     },
-    [buildingsGeoJSON],
+    [buildingsGeoJSON, lang],
   );
 
   /** Handle facility marker click on map — transition to detail view. */
@@ -120,6 +214,7 @@ export function App() {
       const item: SearchResultItem = {
         entity_type: "facility",
         entity_id: facilityId,
+        building_id: null,
         label:
           feat?.properties?.label_en ??
           feat?.properties?.display_name ??
@@ -128,6 +223,11 @@ export function App() {
         building_name: null,
         floor_level: null,
         node_id: feat?.properties?.node_id ?? null,
+        routable: (feat?.properties?.node_id ?? null) != null,
+        routing_reason:
+          (feat?.properties?.node_id ?? null) != null
+            ? null
+            : "Facility is not linked to a graph node",
         score: 1,
       };
       setSelectedItem(item);
@@ -162,6 +262,35 @@ export function App() {
 
         {/* Side Panel */}
         <aside className={`side-panel ${!mobileOpen ? "collapsed" : ""}`}>
+          <div className="panel-section">
+            <label className="detail-meta-label" htmlFor="start-node-input">
+              {t("route.start_node")}
+            </label>
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              <input
+                id="start-node-input"
+                type="number"
+                value={startNodeId}
+                onChange={(e) => setStartNodeId(e.target.value)}
+                className="search-input"
+                style={{ padding: "8px 10px" }}
+              />
+              <button className="lang-toggle" onClick={handleUseMyLocation}>
+                {t("route.use_gps")}
+              </button>
+            </div>
+          </div>
+
+          {selectedBuildingQuery.data?.floors && (
+            <div className="panel-section">
+              <FloorSelector
+                floors={selectedBuildingFloors}
+                activeFloor={floorSelection?.level ?? null}
+                onFloorChange={handleFloorChange}
+              />
+            </div>
+          )}
+
           {view === "search" && <SearchBar onSelect={handleSearchSelect} />}
 
           {view === "detail" && selectedItem && (
@@ -197,8 +326,10 @@ export function App() {
 
         {/* Map View */}
         <MapView
+          lang={lang}
           route={routeData}
           selectedCoord={selectedCoord()}
+          floorOverlay={floorSelection}
           buildingsGeoJSON={buildingsGeoJSON}
           facilitiesGeoJSON={facilitiesGeoJSON}
           onBuildingClick={handleBuildingMapClick}

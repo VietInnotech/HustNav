@@ -26,6 +26,8 @@ build/
 dist/
 *.apk
 *.aab
+.gradle/
+local.properties
 
 # Pipeline generated artifacts
 cache/
@@ -35,6 +37,8 @@ data/maps/
 
 # PMTiles basemap extract (regenerate with: make map-extract-basemap)
 web-app/public/tiles/basemap.pmtiles
+web-app/test-results/
+web-app/playwright-report/
 
 # Logs
 *.log

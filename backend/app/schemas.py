@@ -34,6 +34,10 @@ class FloorSummary(BaseModel):
     id: int
     level: int
     map_asset_path: str | None = None
+    overlay_min_lon: float | None = None
+    overlay_min_lat: float | None = None
+    overlay_max_lon: float | None = None
+    overlay_max_lat: float | None = None
 
 
 class BuildingSummary(BaseModel):
@@ -106,6 +110,7 @@ class SearchResultItem(BaseModel):
 
     entity_type: str = Field(..., description="One of: building, room, facility")
     entity_id: int
+    building_id: int | None = None
     label: str = Field(..., description="Primary display label")
     label_secondary: str | None = Field(
         None, description="Secondary label (other language)"
@@ -115,6 +120,8 @@ class SearchResultItem(BaseModel):
     node_id: int | None = Field(
         None, description="Routable graph node; null if not linked"
     )
+    routable: bool = True
+    routing_reason: str | None = None
     score: float = Field(..., description="Relevance score (higher = better match)")
 
 
@@ -177,6 +184,16 @@ class RouteErrorResponse(BaseModel):
     end_node_id: int
 
 
+class NearestNodeResponse(BaseModel):
+    """Nearest routable node lookup response."""
+
+    node_id: int
+    graph_type: str
+    distance_m: float
+    x: float
+    y: float
+
+
 # ── Dataset / Sync ──────────────────────────────────────────────
 
 
@@ -187,6 +204,18 @@ class DatasetManifestResponse(BaseModel):
     checksum: str
     created_at: datetime
     notes: str | None = None
+
+
+class SyncManifestResponse(BaseModel):
+    """Private kiosk sync manifest."""
+
+    version: str
+    checksum: str
+    created_at: datetime
+    notes: str | None = None
+    package_url: str
+    package_size: int
+    package_checksum: str
 
 
 # ── Admin Operations ────────────────────────────────────────────

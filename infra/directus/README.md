@@ -16,7 +16,7 @@ nodes, edges, and building geometry work (see `AGENTS.md` engineering rules).
 
 > **Invariant 6**: Admin surfaces must not be exposed publicly. Directus is
 > accessible only on the private `admin.hustnav.local` virtual host, behind the
-> nginx `auth_request` guard and JWT authentication.
+> private network boundary. Directus handles native session authentication.
 
 ---
 
@@ -56,7 +56,7 @@ Go to **Settings → Data Model** and configure these introspected tables.
 ### floors
 
 - **Display template**: `Building #{{building_id}} — Floor {{level}}`
-- **Fields**: `id`, `building_id`, `level`, `map_asset_path`
+- **Fields**: `id`, `building_id`, `level`, `map_asset_path`, `overlay_min_lon`, `overlay_min_lat`, `overlay_max_lon`, `overlay_max_lat`
 - Set `building_id` as Many-to-One relation to `buildings`
 - Set `map_asset_path` as File interface (floor map image uploads)
 
@@ -75,13 +75,13 @@ Go to **Settings → Data Model** and configure these introspected tables.
   `coordinate_lat`, `coordinate_lon`, `open_hours`, `node_id`, `source_id`
 - Mark `label_vi`, `label_en` as translatable fields
 
-### graph_nodes *(read-only)*
+### nodes *(read-only)*
 
 - **Display template**: `{{label}} ({{graph_type}})`
 - **Fields**: `id`, `graph_type`, `label`, `x`, `y`, `floor_id`, `building_id`
 - Set all fields to read-only — spatial editing is done in QGIS
 
-### graph_edges *(read-only)*
+### edges *(read-only)*
 
 - **Display template**: `{{from_node_id}} → {{to_node_id}}`
 - **Fields**: `id`, `from_node_id`, `to_node_id`, `weight`, `bidirectional`
@@ -92,6 +92,12 @@ Go to **Settings → Data Model** and configure these introspected tables.
 - **Display template**: `{{version}} ({{created_at}})`
 - **Fields**: `id`, `version`, `checksum`, `created_at`, `notes`
 - Set all fields to read-only — managed via API and build pipeline
+
+### settings
+
+- **Display template**: `{{key}}`
+- **Fields**: `key`, `value`, `description`, `created_at`, `updated_at`
+- Used for operational controls (`kiosk_origin_node_id`, `sync_interval_hours`, `rate_limit_rpm`)
 
 ---
 
@@ -105,9 +111,10 @@ Create role **Campus Admin**:
 | `floors` | Full CRUD |
 | `rooms` | Full CRUD |
 | `facilities` | Full CRUD |
-| `graph_nodes` | Read-only |
-| `graph_edges` | Read-only |
+| `nodes` | Read-only |
+| `edges` | Read-only |
 | `data_versions` | Read-only |
+| `settings` | Read/Write |
 | `directus_*` system tables | Own profile only |
 
 ---
@@ -187,7 +194,7 @@ Create dashboard **HustNav Operations** with these panels:
 |---|---|---|
 | Current Dataset | Metric | Latest `data_versions` entry |
 | Entity Counts | Table | `COUNT` of buildings, rooms, facilities |
-| Graph Stats | Metric | Node and edge counts from `graph_nodes`/`graph_edges` |
+| Graph Stats | Metric | Node and edge counts from `nodes`/`edges` |
 | Recent Versions | List | Last 10 `data_versions` rows |
 
 ---

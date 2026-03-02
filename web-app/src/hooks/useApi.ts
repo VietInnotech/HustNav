@@ -14,11 +14,13 @@ import {
   fetchBuilding,
   fetchBuildings,
   fetchBuildingsGeoJSON,
+  fetchNearestNode,
   fetchFacilitiesGeoJSON,
   searchDestinations,
   type BuildingDetail,
   type BuildingSummary,
   type GeoJSONFeatureCollection,
+  type NearestNodeResponse,
   type RouteResponse,
   type SearchResponse,
 } from "../api";
@@ -58,6 +60,12 @@ export function useRoute() {
   >({
     mutationFn: ({ startNodeId, endNodeId }) =>
       calculateRoute(startNodeId, endNodeId),
+  });
+}
+
+export function useNearestNode() {
+  return useMutation<NearestNodeResponse, Error, { lat: number; lon: number }>({
+    mutationFn: ({ lat, lon }) => fetchNearestNode(lat, lon),
   });
 }
 

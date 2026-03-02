@@ -15,6 +15,7 @@ Implements:
 from __future__ import annotations
 
 import hashlib
+import math
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
@@ -26,7 +27,7 @@ from backend.app.models.building import Building
 from backend.app.models.data_version import DataVersion
 from backend.app.models.facility import Facility
 from backend.app.models.floor import Floor
-from backend.app.models.node import Node
+from backend.app.models.node import GraphType, Node
 from backend.app.models.room import Room
 from backend.app.schemas import (
     BuildingDetail,
@@ -34,6 +35,7 @@ from backend.app.schemas import (
     DatasetManifestResponse,
     FacilityResponse,
     FloorSummary,
+    NearestNodeResponse,
     RoomResponse,
     RouteErrorResponse,
     RouteNodeStep,
@@ -72,6 +74,14 @@ def buildings_geojson(db: Session = Depends(get_db)) -> JSONResponse:
     Used by the web map to render interactive building markers.
     Only includes buildings that have valid coordinates.
     """
+    entrance_rows = db.execute(
+        select(Node.building_id, func.min(Node.id))
+        .where(Node.graph_type == GraphType.ENTRANCE)
+        .where(Node.building_id.is_not(None))
+        .group_by(Node.building_id)
+    ).all()
+    entrance_by_building = {row[0]: row[1] for row in entrance_rows if row[0] is not None}
+
     buildings = db.execute(select(Building).order_by(Building.name)).scalars().all()
     features = []
     for b in buildings:
@@ -93,6 +103,7 @@ def buildings_geojson(db: Session = Depends(get_db)) -> JSONResponse:
                     "display_name": b.display_name,
                     "type": b.type,
                     "total_floor": b.total_floor,
+                    "entrance_node_id": entrance_by_building.get(b.id),
                 },
             }
         )
@@ -226,11 +237,14 @@ def unified_search(
             SearchResultItem(
                 entity_type=h.entity_type,
                 entity_id=h.entity_id,
+                building_id=h.building_id,
                 label=h.label,
                 label_secondary=h.label_secondary,
                 building_name=h.building_name,
                 floor_level=h.floor_level,
                 node_id=h.node_id,
+                routable=h.routable,
+                routing_reason=h.routing_reason,
                 score=h.score,
             )
             for h in hits
@@ -240,6 +254,52 @@ def unified_search(
 
 
 # ── Routing ─────────────────────────────────────────────────────
+
+
+@router.get("/nodes/nearest", response_model=NearestNodeResponse)
+def nearest_node(
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
+    db: Session = Depends(get_db),
+) -> NearestNodeResponse:
+    """Resolve nearest outdoor-capable graph node to a coordinate."""
+    candidates = (
+        db.execute(
+            select(Node).where(
+                Node.graph_type.in_(
+                    [
+                        GraphType.OUTDOOR,
+                        GraphType.ENTRANCE,
+                        GraphType.KIOSK,
+                        GraphType.PARKING,
+                    ]
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not candidates:
+        raise HTTPException(status_code=404, detail="No nodes available")
+
+    # Approximate metric conversion around target latitude.
+    m_per_deg_lat = 111_320.0
+    m_per_deg_lon = 111_320.0 * math.cos(math.radians(lat))
+
+    best = min(
+        candidates,
+        key=lambda n: math.hypot((n.y - lat) * m_per_deg_lat, (n.x - lon) * m_per_deg_lon),
+    )
+    dist = math.hypot((best.y - lat) * m_per_deg_lat, (best.x - lon) * m_per_deg_lon)
+    return NearestNodeResponse(
+        node_id=best.id,
+        graph_type=best.graph_type.value
+        if hasattr(best.graph_type, "value")
+        else str(best.graph_type),
+        distance_m=dist,
+        x=best.x,
+        y=best.y,
+    )
 
 
 @router.post(
@@ -275,9 +335,13 @@ def calculate_route(
 
     result = compute_route(db, body.start_node_id, body.end_node_id)
     if result is None:
-        raise HTTPException(
+        return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No route found between the specified nodes",
+            content={
+                "detail": "No route found between the specified nodes",
+                "start_node_id": body.start_node_id,
+                "end_node_id": body.end_node_id,
+            },
         )
 
     # Build response

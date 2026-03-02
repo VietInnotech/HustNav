@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 # Adjust path so we can import the script
@@ -34,6 +35,7 @@ def _build_valid_dataset(tmp: Path, version: str = "test-v1") -> Path:
 
     (d / "graph" / "nodes.json").write_text(json.dumps([{"id": 1}]))
     (d / "graph" / "edges.json").write_text(json.dumps([{"id": 1}]))
+    (d / "package.zip").write_bytes(b"fake-zip-content")
 
     # Compute checksum BEFORE writing manifest (matches build_dataset.py)
     checksum = _hash_directory(d)
@@ -48,6 +50,11 @@ def _build_valid_dataset(tmp: Path, version: str = "test-v1") -> Path:
             "facilities": 1,
             "nodes": 1,
             "edges": 1,
+        },
+        "kiosk_package": {
+            "file": "package.zip",
+            "checksum": hashlib.sha256((d / "package.zip").read_bytes()).hexdigest(),
+            "size": (d / "package.zip").stat().st_size,
         },
     }
     (d / "manifest.json").write_text(json.dumps(manifest))

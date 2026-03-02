@@ -52,7 +52,7 @@ describe("FloorSelector", () => {
         onFloorChange={vi.fn()}
       />,
     );
-    const btn2 = screen.getByLabelText("Floor 2");
+    const btn2 = screen.getByLabelText(/2$/);
     expect(btn2.className).toContain("active");
   });
 
@@ -64,10 +64,10 @@ describe("FloorSelector", () => {
         onFloorChange={vi.fn()}
       />,
     );
-    const btn2 = screen.getByLabelText("Floor 2");
+    const btn2 = screen.getByLabelText(/2$/);
     expect(btn2.getAttribute("aria-pressed")).toBe("true");
 
-    const btn1 = screen.getByLabelText("Floor 1");
+    const btn1 = screen.getByLabelText(/1$/);
     expect(btn1.getAttribute("aria-pressed")).toBe("false");
   });
 
@@ -80,7 +80,7 @@ describe("FloorSelector", () => {
         onFloorChange={onChange}
       />,
     );
-    const btn2 = screen.getByLabelText("Floor 2");
+    const btn2 = screen.getByLabelText(/2$/);
     fireEvent.click(btn2);
     expect(onChange).toHaveBeenCalledWith(2, 2);
   });

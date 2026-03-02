@@ -12,12 +12,15 @@ import os
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.app.env import load_project_env
+
 _engine: Engine | None = None
 _session_factory: sessionmaker | None = None
 
 
 def _get_database_url() -> str:
     """Resolve and normalize the database URL from environment."""
+    load_project_env()
     raw = os.getenv("DATABASE_URL", "")
     if not raw:
         raise RuntimeError(

@@ -36,22 +36,32 @@ Campus navigation platform for HUST with two user channels:
    ```bash
    make setup
    ```
-2. Run backend:
+2. Start local PostgreSQL + apply migrations:
+   ```bash
+   make db-up
+   make db-migrate
+   ```
+3. Run backend:
    ```bash
    make backend-run
    ```
-3. Run web app:
+4. Run web app:
    ```bash
    cd web-app && bun run dev
    ```
-4. Start Directus admin panel (via Docker Compose):
+5. Start Directus admin panel (via Docker Compose):
    ```bash
    docker compose -f infra/compose/docker-compose.poc.yml up directus
    ```
-5. Run full checks before pushing:
+6. Run full checks before pushing:
    ```bash
    make check
    ```
+
+If backend requests return `500`, check these first:
+- `.env` has a valid `DATABASE_URL`
+- PostgreSQL container is up (`make db-up`)
+- migrations are applied (`make db-migrate`)
 
 ## PoC Baseline
 
@@ -68,12 +78,14 @@ Campus navigation platform for HUST with two user channels:
 
 Phase A (Data & Routing Foundation), Phase E (Public Read-Only API), and Phase F (Public Web App) are substantially complete.
 
-Backend provides **9** public read-only endpoints (`/api/v1/buildings`, `/api/v1/rooms`,
-`/api/v1/facilities`, `/api/v1/search`, `/api/v1/route`, `/api/v1/datasets/current`)
-with Dijkstra routing and bilingual search. Rate limiting (60 req/min/IP) and
-`APP_MODE`-gated route exposure are active.
+Backend provides read-only public APIs for entities, map overlays, search, routing,
+nearest-node lookup, and dataset manifest (`/api/v1/*`), plus private admin/sync APIs
+behind `APP_MODE`/topology boundaries.
 
-Web app provides the full **search → select → route** flow with MapLibre GL JS map,
-bilingual Vietnamese/English UI (Invariant 3/4), and Dockerized production build.
+Web app provides full **search → select → route** flow with MapLibre GL JS map,
+floor overlays, bilingual Vietnamese/English UI (Invariant 3/4), and Dockerized build.
 
-**138** backend + **3** web automated tests passing. See `docs/README.md` for full delivery status.
+Android kiosk module now includes a Kotlin/Compose scaffold with local SQLite runtime,
+weighted A* routing, and startup/periodic sync manager/worker.
+
+**199** backend tests + **39** web tests are passing. See `docs/README.md` for full delivery status.

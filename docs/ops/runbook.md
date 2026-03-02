@@ -24,7 +24,7 @@ Current testing mode:
 
 | Command             | Effect                                      |
 | ------------------- | ------------------------------------------- |
-| `make db-up`        | Start PostgreSQL 16 + PostGIS 3.4 container |
+| `make db-up`        | Start PostgreSQL 18 + PostGIS 3.6 container |
 | `make db-migrate`   | Apply all pending Alembic migrations        |
 | `make db-downgrade` | Roll back one migration                     |
 | `make db-reset`     | Drop + recreate + re-migrate                |
@@ -33,6 +33,9 @@ Current testing mode:
 Connection string (default): `postgresql+psycopg://hustnav:hustnav@localhost:5432/hustnav`
 
 PostGIS extensions enabled: `postgis`, `pg_trgm`.
+
+When upgrading from PostgreSQL 17 or older images, run `make db-reset` once.
+PostgreSQL 18-based images use `/var/lib/postgresql` as the mounted data path.
 
 ## Phase A Pipeline (Legacy — Still Functional)
 
@@ -55,6 +58,8 @@ PostGIS extensions enabled: `postgis`, `pg_trgm`.
 | `make map-build BUNDLE=<path> VERSION=<tag>`   | Full pipeline: import → graph → validate → PMTiles package → dataset export |
 | `make map-build SNAPSHOT=<path> VERSION=<tag>` | Same using hustmap adapter                                                  |
 | `make map-package VERSION=<tag>`               | Package map assets into `data/maps/<version>/`                              |
+| `make map-sync-assets`                         | Fetch self-hosted Protomaps fonts/sprites into `web-app/public/`            |
+| `make kiosk-package VERSION=<tag>`             | Build kiosk package ZIP (`kiosk.sqlite` + map/floor assets)                 |
 | `make map-publish VERSION=<tag>`               | Validate + atomically publish dataset as 'current'                          |
 | `make map-rollback`                            | Restore 'current' from 'last-known-good'                                    |
 
@@ -142,7 +147,7 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 - Dataset export generated with version and checksum (`make dataset-build`).
 - Graph validator passes with 0 errors (`make graph-validate`).
 - Kiosk can reach all 69 entrances from kiosk node (reported by validator).
-- Kiosk startup check and 6-hour periodic sync checks are running.
+- Kiosk startup check and 6-hour periodic sync checks are running (via `/sync/latest`).
 - Kiosk offline search/routing still works after LAN disconnect.
 - Baseline dataset contains all extracted buildings/rooms and full map assets.
 - Per-floor second-layer maps load for all discovered baseline building/floor pairs.
@@ -150,7 +155,7 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 - Public web search and route preview work without login.
 - Public API simple rate-limiting (`60 req/min/IP`) is active; HTTPS is required before internet exposure.
 - Web/admin JS dependencies and scripts run with Bun (`bun install`, `bun run ...`).
-- All 138 backend tests pass (`PYTHONPATH=. uv run pytest backend/tests/ -v`).
+- All backend tests pass (`PYTHONPATH=. uv run pytest backend/tests/ -v`).
 
 ## Public Read-Only API (Phase E)
 
@@ -158,15 +163,18 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 
 | Method | Path                       | Description                                                           |
 | ------ | -------------------------- | --------------------------------------------------------------------- |
-| GET    | `/api/v1/buildings`        | List buildings (optional `name` / `code` filter)                      |
+| GET    | `/api/v1/buildings`        | List buildings (optional `type` filter)                               |
+| GET    | `/api/v1/buildings/geojson`| Building points for map overlays (includes `entrance_node_id`)        |
 | GET    | `/api/v1/buildings/{id}`   | Building detail with floor list                                       |
-| GET    | `/api/v1/rooms`            | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET    | `/api/v1/rooms`            | List rooms (optional `building_id` / `floor_id` filter)               |
 | GET    | `/api/v1/rooms/{id}`       | Room detail                                                           |
 | GET    | `/api/v1/facilities`       | List facilities (optional `type` filter)                              |
+| GET    | `/api/v1/facilities/geojson`| Facility points for map overlays                                      |
 | GET    | `/api/v1/facilities/{id}`  | Facility detail                                                       |
 | GET    | `/api/v1/search?q=`        | Bilingual ranked search across buildings, rooms, facilities           |
+| GET    | `/api/v1/nodes/nearest`    | Resolve nearest outdoor-capable node for web geolocation start         |
 | POST   | `/api/v1/route`            | Dijkstra shortest-path with outdoor/indoor segment split              |
-| GET    | `/api/v1/datasets/current` | Current dataset manifest (version, checksum, counts)                  |
+| GET    | `/api/v1/datasets/current` | Current dataset manifest (version, checksum, created_at, notes)       |
 
 ### Architecture Notes
 
@@ -174,17 +182,18 @@ jq -r .checksum data/datasets/poc-v1/manifest.json
 - **Services**: `backend/app/services/routing.py` (Dijkstra + segmentation), `backend/app/services/search.py` (ILIKE + scoring).
 - **Schemas**: `backend/app/schemas.py` — 14 Pydantic v2 response models.
 - **App mode**: When `APP_MODE=public`, the admin router is excluded; public + health routers remain.
-- **Deployment hardening** (not yet active): CORS allowlist, rate-limit (`60 req/min/IP`), cache headers, HTTPS.
+- **Deployment hardening**: CORS allowlist (`CORS_ORIGINS`), rate-limit (`RATE_LIMIT_RPM`, default `60 req/min/IP` in public mode), cache headers middleware.
 
 ### Routing Response Structure
 
 A successful route returns:
 
-- `total_distance_m` — sum of all segment distances
-- `segments[]` — ordered list, each with `type` (`outdoor` / `indoor`), optional `building_id` / `building_name` / `floor_level`, `distance_m`, and `nodes[]` with lat/lon steps
-- Boundary nodes are duplicated at segment transitions so segment distances sum correctly
+- `total_distance` — sum of all segment distances
+- `segments[]` — ordered list, each with `segment_type` (`outdoor` / `indoor`), optional `building_id` / `floor_level`, `distance`, and `nodes[]` with lon/lat (`x`/`y`) steps
+- Segment boundary nodes are duplicated at transitions so segment distances sum correctly
 
-If no path exists, the response returns HTTP 200 with `{ "error": "no_route_found", "message": "..." }`.
+If no path exists, the response returns HTTP 404 with:
+`{ "detail": "...", "start_node_id": <id>, "end_node_id": <id> }`.
 
 ### Search Scoring
 

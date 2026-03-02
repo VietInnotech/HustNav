@@ -52,6 +52,10 @@ export interface FloorSummary {
   id: number;
   level: number;
   map_asset_path: string | null;
+  overlay_min_lon?: number | null;
+  overlay_min_lat?: number | null;
+  overlay_max_lon?: number | null;
+  overlay_max_lat?: number | null;
 }
 
 export interface BuildingDetail extends BuildingSummary {
@@ -86,11 +90,14 @@ export interface FacilityResponse {
 export interface SearchResultItem {
   entity_type: "building" | "room" | "facility";
   entity_id: number;
+  building_id?: number | null;
   label: string;
   label_secondary: string | null;
   building_name: string | null;
   floor_level: number | null;
   node_id: number | null;
+  routable?: boolean;
+  routing_reason?: string | null;
   score: number;
 }
 
@@ -125,6 +132,14 @@ export interface RouteResponse {
   total_distance: number;
   segments: RouteSegment[];
   node_count: number;
+}
+
+export interface NearestNodeResponse {
+  node_id: number;
+  graph_type: string;
+  distance_m: number;
+  x: number;
+  y: number;
 }
 
 export interface DatasetManifest {
@@ -190,6 +205,15 @@ export function calculateRoute(
       end_node_id: endNodeId,
     }),
   });
+}
+
+export function fetchNearestNode(
+  lat: number,
+  lon: number,
+): Promise<NearestNodeResponse> {
+  return request<NearestNodeResponse>(
+    `/nodes/nearest?lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lon))}`,
+  );
 }
 
 export function fetchDatasetManifest(): Promise<DatasetManifest> {

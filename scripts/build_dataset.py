@@ -72,6 +72,10 @@ def _serialize_floors(session) -> list[dict]:
             "building_id": f.building_id,
             "level": f.level,
             "map_asset_path": f.map_asset_path,
+            "overlay_min_lon": f.overlay_min_lon,
+            "overlay_min_lat": f.overlay_min_lat,
+            "overlay_max_lon": f.overlay_max_lon,
+            "overlay_max_lat": f.overlay_max_lat,
         }
         for f in session.execute(select(Floor).order_by(Floor.id)).scalars().all()
     ]

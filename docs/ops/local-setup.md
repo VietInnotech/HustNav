@@ -36,11 +36,12 @@ Default database URL: `postgresql+psycopg://hustnav:hustnav@localhost:5432/hustn
 ## Start Dev Database
 
 ```bash
-make db-up         # start PostgreSQL 16 + PostGIS 3.4 container on localhost:5432
+make db-up         # start PostgreSQL 18 + PostGIS 3.6 container on localhost:5432
 make db-migrate    # apply Alembic migrations (creates all tables + geometry columns)
 ```
 
-If you previously ran the old `postgres:16` image, run a clean reset once:
+If you previously ran PostgreSQL 17 or older images, run a clean reset once.
+PostgreSQL 18 images use a different data directory mount path (`/var/lib/postgresql`):
 
 ```bash
 make db-reset
@@ -88,11 +89,18 @@ make map-import-hustmap SNAPSHOT=data/hustmap/raw/latest
 
 ```bash
 make map-build VERSION=custom-v1 BUNDLE=path/to/mapbundle
-# Runs: import -> graph-generate -> graph-validate -> map-package -> dataset-build
+# Runs: import -> graph-generate -> graph-validate -> floor-placeholders ->
+#       map-sync-assets -> map-package -> dataset-build -> kiosk-package -> floor-assets-qa
 # Outputs:
 #   data/maps/custom-v1/campus.pmtiles
 #   data/maps/custom-v1/artifacts.json
 #   data/datasets/custom-v1/manifest.json (includes source + artifacts metadata)
+```
+
+Sync self-hosted Protomaps fonts/sprites for map label/icon rendering:
+
+```bash
+make map-sync-assets
 ```
 
 ### Publish and rollback
@@ -100,6 +108,24 @@ make map-build VERSION=custom-v1 BUNDLE=path/to/mapbundle
 ```bash
 make map-publish VERSION=poc-v2   # validate + atomic symlink swap → current
 make map-rollback                 # restore current from last-known-good
+```
+
+Build kiosk delivery package (ZIP + SQLite + assets):
+
+```bash
+make kiosk-package VERSION=poc-v2
+```
+
+Generate placeholder floor assets and backfill floor overlay metadata:
+
+```bash
+make floor-placeholders
+```
+
+Validate floor asset coverage in a built dataset:
+
+```bash
+make floor-assets-qa DATASET=data/datasets/poc-v2
 ```
 
 ### Graph with config file
@@ -192,7 +218,7 @@ Run all tests and builds:
 make check
 ```
 
-Full backend test suite (138 tests, SQLite in-memory, no DB required):
+Full backend test suite (199 tests, SQLite in-memory, no DB required):
 
 ```bash
 PYTHONPATH=. uv run pytest backend/tests/ -v
@@ -202,6 +228,14 @@ Phase A tests only (fast subset):
 
 ```bash
 make phase-a-test
+```
+
+Playwright E2E flow test (`Search -> Select -> Route -> Floor switch`):
+
+```bash
+cd web-app
+bunx playwright install
+bun run e2e
 ```
 
 ## Testing Public API Endpoints
@@ -218,8 +252,8 @@ make backend-run   # starts on http://localhost:8000
 # List all buildings
 curl -s http://localhost:8000/api/v1/buildings | python -m json.tool
 
-# Filter by name
-curl -s 'http://localhost:8000/api/v1/buildings?name=C1' | python -m json.tool
+# Filter by type
+curl -s 'http://localhost:8000/api/v1/buildings?type=academic' | python -m json.tool
 
 # Building detail (replace {id} with a real building ID)
 curl -s http://localhost:8000/api/v1/buildings/{id} | python -m json.tool
@@ -228,7 +262,7 @@ curl -s http://localhost:8000/api/v1/buildings/{id} | python -m json.tool
 ### Rooms
 
 ```bash
-# List all rooms (paginated, default limit 50)
+# List all rooms
 curl -s http://localhost:8000/api/v1/rooms | python -m json.tool
 
 # Filter by building
@@ -252,16 +286,26 @@ curl -s 'http://localhost:8000/api/v1/search?q=library' | python -m json.tool
 ### Routing
 
 ```bash
-# POST a route request (origin_node_id → destination_node_id)
+# POST a route request (start_node_id → end_node_id)
 curl -s -X POST http://localhost:8000/api/v1/route \
   -H 'Content-Type: application/json' \
-  -d '{"origin_node_id": 1, "destination_node_id": 100}' | python -m json.tool
+  -d '{"start_node_id": 1, "end_node_id": 100}' | python -m json.tool
 ```
 
 ### Dataset Manifest
 
 ```bash
 curl -s http://localhost:8000/api/v1/datasets/current | python -m json.tool
+```
+
+### Private Kiosk Sync API (APP_MODE=private only)
+
+```bash
+# Latest active sync manifest (supports ETag/If-None-Match)
+curl -i http://localhost:8000/sync/latest
+
+# Download package for a specific version
+curl -L -o package.zip http://localhost:8000/sync/package/poc-v2
 ```
 
 ## Data Utilities

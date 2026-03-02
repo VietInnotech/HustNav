@@ -5,7 +5,7 @@
 - Document: Technical Design Document
 - Product: HustNav
 - Version: v1.4-draft
-- Date: 2026-02-28
+- Date: 2026-03-01
 - Status: Draft for review
 - Related docs: `Brief.md`, `PRD.md`, `docs/architecture/overview.md`, `docs/ops/runbook.md`
 
@@ -119,7 +119,7 @@ Selection basis:
   - `QGIS` desktop application connected to `PostGIS`
   - For editing nodes, edges, geometries, floor map georeferencing
 - Data layer:
-  - `PostgreSQL 16` + `PostGIS 3.4` (geometry columns, GIST indexes) + `pg_trgm` for search similarity
+  - `PostgreSQL 18` + `PostGIS 3.6` (geometry columns, GIST indexes) + `pg_trgm` for search similarity
   - `GeoAlchemy2` for SQLAlchemy PostGIS integration
   - `JSON Schema` (draft 2020-12) for `MapBundle v1` canonical contracts (`data/contracts/mapbundle-v1/`)
   - `PMTiles` for tiled map asset packaging
@@ -383,15 +383,18 @@ Actual implemented paths (prefix `/api/v1`):
 
 | Method | Path                | Description                                                           |
 | ------ | ------------------- | --------------------------------------------------------------------- |
-| GET    | `/buildings`        | List buildings (optional `name` / `code` filter)                      |
+| GET    | `/buildings`        | List buildings (optional `type` filter)                               |
+| GET    | `/buildings/geojson`| Building map overlay points (includes `entrance_node_id`)             |
 | GET    | `/buildings/{id}`   | Building detail with floor list                                       |
-| GET    | `/rooms`            | List rooms (optional `building_id` / `floor_id` filter, limit/offset) |
+| GET    | `/rooms`            | List rooms (optional `building_id` / `floor_id` filter)               |
 | GET    | `/rooms/{id}`       | Room detail                                                           |
 | GET    | `/facilities`       | List facilities (optional `type` filter)                              |
+| GET    | `/facilities/geojson`| Facility map overlay points                                            |
 | GET    | `/facilities/{id}`  | Facility detail                                                       |
 | GET    | `/search?q=`        | Bilingual ranked search across buildings, rooms, facilities           |
+| GET    | `/nodes/nearest`    | Resolve nearest outdoor-capable node by `lat`/`lon`                   |
 | POST   | `/route`            | Dijkstra shortest-path with outdoor/indoor segment split              |
-| GET    | `/datasets/current` | Current dataset manifest (version, checksum, counts)                  |
+| GET    | `/datasets/current` | Current dataset manifest (version, checksum, created_at, notes)       |
 
 Original design paths (retained for reference):
 
@@ -431,11 +434,7 @@ Original design paths (retained for reference):
 
 - Publish built dataset as current version
 
-`GET /admin/sync/status`
-
-- Kiosk sync status overview
-
-`GET /admin/settings`, `PATCH /admin/settings`
+`GET /admin/settings`, `PUT /admin/settings`
 
 - System settings (kiosk origin, sync interval, rate limits)
 
@@ -550,13 +549,13 @@ Alerting:
 
 ## 15. Testing Strategy
 
-**Current status: 138 tests passing in ~5 s** (SQLite in-memory fixtures; no external DB required).
+**Current status: 199 backend tests passing in ~10 s** (SQLite in-memory fixtures; no external DB required).
 
 Phase A tests: `conftest.py`, `test_models.py`, `test_graph_generator.py`, `test_graph_validation.py`, `test_routing_basic.py`, `test_health.py`.
 
 Map Pipeline v2 tests: `test_mapbundle_validation.py`, `test_map_ingest.py` (adapter + import pipeline with dry-run, full import, idempotency, and invalid bundle checks).
 
-Phase E tests: `test_public_api.py` (33 endpoint integration tests), `test_routing_service.py` (8 Dijkstra/segmentation tests), `test_search_service.py` (12 bilingual search + scoring tests).
+Phase E tests: `test_public_api.py` (routing/search/integration), `test_routing_service.py` (8 Dijkstra/segmentation tests), `test_search_service.py` (12 bilingual search + scoring tests), `test_sync_api.py` (private sync API + ETag behavior), `test_geojson_endpoints.py` (map overlay contracts).
 
 Unit tests:
 

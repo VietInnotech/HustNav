@@ -15,6 +15,10 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from backend.app.env import load_project_env
+
+load_project_env()
+
 _bearer_scheme = HTTPBearer(auto_error=True)
 
 ADMIN_JWT_SECRET = os.getenv("ADMIN_JWT_SECRET", "")

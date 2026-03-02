@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.dependencies import get_db
 from backend.app.main import create_app
+from backend.app.models import Facility
 from backend.app.models.data_version import DataVersion
 
 
@@ -186,11 +187,28 @@ class TestSearch:
         data = resp.json()
         assert any(r["entity_type"] == "facility" for r in data["results"])
 
+    def test_search_facility_non_routable_flag(
+        self, client: TestClient, session: Session, small_campus: dict
+    ):
+        fac = Facility(type="atm", label_en="ATM without node", node_id=None)
+        session.add(fac)
+        session.flush()
+
+        resp = client.get("/api/v1/search", params={"q": "ATM"})
+        assert resp.status_code == 200
+        hits = [r for r in resp.json()["results"] if r["entity_id"] == fac.id]
+        assert hits
+        assert hits[0]["routable"] is False
+        assert hits[0]["node_id"] is None
+
     def test_search_building(self, client: TestClient, small_campus: dict):
         resp = client.get("/api/v1/search", params={"q": "C1"})
         assert resp.status_code == 200
         data = resp.json()
-        assert any(r["entity_type"] == "building" for r in data["results"])
+        building_hits = [r for r in data["results"] if r["entity_type"] == "building"]
+        assert building_hits
+        assert any(h["node_id"] is not None for h in building_hits)
+        assert all(h["routable"] for h in building_hits)
 
     def test_search_no_match(self, client: TestClient, small_campus: dict):
         """FR-01: empty/no-match returns safe state."""
@@ -270,7 +288,10 @@ class TestRouteCalculation:
             json={"start_node_id": kiosk.id, "end_node_id": isolated.id},
         )
         assert resp.status_code == 404
-        assert "No route found" in resp.json()["detail"]
+        payload = resp.json()
+        assert "No route found" in payload["detail"]
+        assert payload["start_node_id"] == kiosk.id
+        assert payload["end_node_id"] == isolated.id
 
     def test_invalid_start_node(self, client: TestClient, small_campus: dict):
         resp = client.post(
@@ -302,6 +323,23 @@ class TestRouteCalculation:
                 assert "y" in node
                 assert "graph_type" in node
 
+
+# ── Nearest Node ───────────────────────────────────────────────
+
+
+class TestNearestNode:
+    def test_returns_nearest_outdoor_like_node(
+        self, client: TestClient, small_campus: dict
+    ):
+        resp = client.get(
+            "/api/v1/nodes/nearest",
+            params={"lat": 21.004, "lon": 105.844},
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["node_id"] is not None
+        assert data["distance_m"] >= 0
+        assert data["graph_type"] in {"outdoor", "kiosk", "entrance", "parking"}
 
 # ── Dataset Manifest ────────────────────────────────────────────
 

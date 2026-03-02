@@ -269,19 +269,22 @@ Acceptance checks:
 
 ### Achieved Results
 
-- **Endpoints**: 9 public read-only endpoints wired into FastAPI app factory:
-  - `GET /api/v1/buildings` (list + name/code filter)
+- **Endpoints**: public read-only endpoint set wired into FastAPI app factory:
+  - `GET /api/v1/buildings` (list + type filter)
+  - `GET /api/v1/buildings/geojson` (map overlay points + entrance node metadata)
   - `GET /api/v1/buildings/{id}` (detail with floors)
   - `GET /api/v1/rooms` (list + building/floor filter)
   - `GET /api/v1/rooms/{id}`
   - `GET /api/v1/facilities` (list + type filter)
+  - `GET /api/v1/facilities/geojson`
   - `GET /api/v1/facilities/{id}`
   - `GET /api/v1/search?q=` (bilingual ranked search)
+  - `GET /api/v1/nodes/nearest` (web geolocation origin helper)
   - `POST /api/v1/route` (Dijkstra shortest-path with segmentation)
   - `GET /api/v1/datasets/current` (dataset manifest for sync)
 - **Services**: `backend/app/services/routing.py` (Dijkstra + outdoor/indoor segment split), `backend/app/services/search.py` (bilingual ILIKE with relevance scoring).
 - **Schemas**: 14 Pydantic v2 response models in `backend/app/schemas.py`.
-- **Tests**: 53 new tests (33 endpoint integration + 8 routing service + 12 search service); total suite **138 passing** in ~5 s.
+- **Tests**: backend suite now **199 passing**, including public API, GeoJSON contracts, routing/search services, and private sync API tests.
 - **Execution note**: Phase E was built before Phase B because the public API directly leverages the Phase A data foundation and unblocks Phase F (Public Web App).
 
 ### Remaining Items
@@ -443,7 +446,7 @@ Pre-launch gate:
 ## 10. Immediate Next Actions
 
 **Phases A, B, D (backend-side), E, and F are substantially or fully complete.**
-Test suite: **189 tests passing** (178 prior + 12 GeoJSON endpoint tests — 1 mapbundle path-resolution fix).
+Test suite: **199 tests passing** (including sync API, GeoJSON contract, migration, and route contract checks).
 Web-app test suite: **39 vitest tests passing** (3 prior + 36 new component/i18n/API tests).
 
 Highest-priority remaining work:
@@ -493,9 +496,22 @@ Highest-priority remaining work:
 - ✅ Fixed `HTTP_422_UNPROCESSABLE_ENTITY` deprecation → `HTTP_422_UNPROCESSABLE_CONTENT` (Phase E)
 - ✅ Fixed mapbundle validator schema path resolution (relative → repo-root-anchored)
 - ✅ 12 new GeoJSON endpoint tests (Phase E)
-- ✅ Total test suite: 189 passing, 0 failures
+- ✅ Total test suite: 199 passing, 0 failures
 - ✅ Vitest jsdom environment setup + test-setup.ts for MapLibre GL compat (Phase F)
 - ✅ 36 new web-app component/i18n/API tests: DetailPanel (9), RoutePanel (7), FloorSelector (6), i18n (6), API client (8)
 - ✅ Web-app test total: 39 passing (vitest)
 - ✅ Fixed JWT test secrets to ≥32 bytes — eliminated all 42 InsecureKeyLength warnings
 - ✅ Infra `.env.example` for Docker Compose PoC deployment
+- ✅ Added private kiosk sync API: `GET /sync/latest` (ETag) and `GET /sync/package/{version}` (Phase D)
+- ✅ Added route helper endpoint: `GET /api/v1/nodes/nearest` for web geolocation-origin selection (Phase F)
+- ✅ Added floor overlay metadata fields on `floors`: `overlay_min_lon`, `overlay_min_lat`, `overlay_max_lon`, `overlay_max_lat` (Phase F data contract)
+- ✅ Added migration chain fixes: `setting` → `settings` rename + floor overlay bounds columns
+- ✅ Added dataset packaging v3 scripts: `export_kiosk_sqlite.py`, `build_kiosk_package.py`, `generate_floor_placeholders.py`, `qa_floor_assets.py`
+- ✅ Enforced publish gate checks for `package.zip` + `manifest.kiosk_package.checksum` parity
+- ✅ Web app improvements: user-selectable start node, GPS-to-nearest-node, FloorSelector integration, floor image overlay rendering, i18n-driven map language, map-click building routing via `entrance_node_id`
+- ✅ Switched map style glyph/sprite defaults to self-hosted paths (`/fonts`, `/sprites`)
+- ✅ Added `scripts/fetch_protomaps_assets.py` + `make map-sync-assets` to stage local Protomaps fonts/sprites (no runtime remote glyph/sprite dependency)
+- ✅ Added Playwright E2E scaffold (`web-app/playwright.config.ts`, `web-app/e2e/search-route-floor.spec.ts`) for cross-browser no-login flow coverage
+- ✅ Simplified admin nginx routing to rely on Directus native auth behind private network boundary
+- ✅ Android kiosk module scaffold implemented (`android-app`): Compose UI, local SQLite store, weighted A* router, startup + periodic sync manager/worker, routing + localization unit tests
+- ✅ Backend test suite now: 199 passing (including new `/sync/*` and migration guard tests)

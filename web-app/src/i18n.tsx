@@ -39,6 +39,8 @@ const translations = {
     "route.indoor": "Trong nhà",
     "route.floor": "Tầng",
     "route.clear": "Xóa",
+    "route.start_node": "Nút bắt đầu",
+    "route.use_gps": "Dùng GPS",
 
     // Map
     "map.loading": "Đang tải bản đồ…",
@@ -77,6 +79,8 @@ const translations = {
     "route.indoor": "Indoor",
     "route.floor": "Floor",
     "route.clear": "Clear",
+    "route.start_node": "Start node",
+    "route.use_gps": "Use GPS",
 
     "map.loading": "Loading map…",
     "map.floor_select": "Select floor",

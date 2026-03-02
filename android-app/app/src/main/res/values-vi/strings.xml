@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HustNav Kiosk</string>
+    <string name="screen_search">Tìm kiếm</string>
+    <string name="screen_route">Lộ trình</string>
+    <string name="screen_diagnostics">Chẩn đoán</string>
+
+    <string name="hint_search">Tìm phòng, tòa nhà, cơ sở</string>
+    <string name="label_start_node">Nút bắt đầu</string>
+    <string name="action_sync_now">Đồng bộ</string>
+    <string name="action_route">Chỉ đường</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_floor">Tầng</string>
+    <string name="action_toggle_language">Đổi ngôn ngữ</string>
+
+    <string name="message_loading">Đang tải…</string>
+    <string name="message_no_route">Không tìm thấy đường đi</string>
+    <string name="message_select_destination">Hãy chọn đích đến trước.</string>
+    <string name="message_routable_no">Điểm đến chưa được liên kết với nút đồ thị.</string>
+    <string name="message_sync_ok">Đồng bộ thành công.</string>
+    <string name="message_sync_unchanged">Dữ liệu chưa thay đổi.</string>
+    <string name="message_sync_failed">Đồng bộ thất bại.</string>
+    <string name="error_invalid_start_node">Nút bắt đầu phải là số hợp lệ.</string>
+
+    <string name="label_destination">Điểm đến</string>
+    <string name="label_distance">Khoảng cách</string>
+    <string name="label_dataset_version">Phiên bản dữ liệu</string>
+    <string name="label_sync_status">Trạng thái đồng bộ</string>
+    <string name="label_active_floor">Tầng đang xem</string>
+    <string name="label_routing_reason">Lý do định tuyến</string>
+    <string name="label_language">Ngôn ngữ</string>
+    <string name="lang_vi">Tiếng Việt</string>
+    <string name="lang_en">Tiếng Anh</string>
+</resources>
+

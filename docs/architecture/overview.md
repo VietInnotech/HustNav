@@ -4,7 +4,7 @@
 >
 > **Map Pipeline v2** (2026-02-28): standardized map authoring, source-agnostic import/export pipeline with canonical contract (MapBundle v1), custom + hustmap adapters, staged full-rebuild activation, PMTiles packaging, PostGIS foundation, attribution gates.
 >
-> **Phase E substantially complete** (2026-03-01): 9 public read-only API endpoints (buildings, rooms, facilities, search, route, dataset manifest), Dijkstra routing with segment split, bilingual search service, 14 Pydantic v2 schemas, 138 automated tests passing.
+> **Phase E substantially complete** (2026-03-01): public read-only API endpoints for entities, map overlays, search, nearest-node, route, and dataset manifest; Dijkstra routing with segment split; bilingual search service; private `/sync/*` API for kiosk packages; 199 backend tests passing.
 
 ## Components
 
@@ -122,7 +122,7 @@ Edge weights are **haversine distances in metres** multiplied by highway-type fa
 - Public web: `TypeScript` + `React` + `Vite` + `MapLibre GL JS` + `TanStack Query` + `React Router` + `Bun` (package manager/runtime).
 - Admin panel: `Directus` (self-hosted, Docker) on existing PostgreSQL schema; no custom frontend code.
 - Spatial editing: `QGIS` connected to `PostGIS`.
-- Database/search: `PostgreSQL 16` + `PostGIS 3.4` + `pg_trgm` for geospatial + similarity search.
+- Database/search: `PostgreSQL 18` + `PostGIS 3.6` + `pg_trgm` for geospatial + similarity search.
 - Edge/infrastructure: `Nginx` reverse proxy/cache + `Docker Compose` for local self-hosted environments.
 - Data tooling: `uv` for Python environment/tooling + repository `scripts/` for snapshot ingest, map import, and dataset packaging.
 - Map packaging: `PMTiles` format for both basemap and campus layers; floor detail via API GeoJSON.

@@ -21,7 +21,7 @@ backend/
   app/
     db.py                 SQLAlchemy engine + psycopg3 session factory
     main.py               FastAPI app factory (public/private mode toggle)
-    schemas.py            14 Pydantic v2 response schemas
+    schemas.py            Pydantic v2 request/response schemas
     auth.py               JWT authentication helpers
     dependencies.py       FastAPI dependency injection (DB session, auth)
     models/
@@ -37,8 +37,9 @@ backend/
     routers/
       health.py           Health/readiness endpoint
       admin.py            Admin-only endpoints (auth-required)
-      public.py           9 public read-only endpoints (buildings, rooms,
-                          facilities, search, route, dataset manifest)
+      public.py           Public read-only endpoints (entities, geojson overlays,
+                          search, nearest-node, route, dataset manifest)
+      sync.py             Private kiosk sync endpoints (`/sync/latest`, package stream)
     services/
       __init__.py
       routing.py          Dijkstra shortest-path + route segmentation
@@ -62,6 +63,8 @@ backend/
     test_map_ingest.py        Adapter + import pipeline tests
     test_mapbundle_validation.py  MapBundle schema validation tests
     test_public_api.py        Public API endpoint integration tests (33 tests)
+    test_geojson_endpoints.py GeoJSON overlay endpoint contract tests
+    test_sync_api.py          Private sync endpoint tests (manifest ETag + package)
     test_routing_service.py   Routing service unit tests (8 tests)
     test_search_service.py    Search service unit tests (12 tests)
 ```
@@ -98,7 +101,7 @@ scripts/
 ```
 infra/
   compose/
-    docker-compose.dev.yml    Dev PostgreSQL 16 on :5432
+    docker-compose.dev.yml    Dev PostgreSQL 18 on :5432
     docker-compose.poc.yml    Full PoC stack (backend + DB + nginx)
   nginx/nginx.conf            Reverse proxy / CORS / cache config
   scripts/init-pg.sql         pg_trgm extension bootstrap

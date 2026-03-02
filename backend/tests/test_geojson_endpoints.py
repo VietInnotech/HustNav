@@ -68,6 +68,13 @@ class TestBuildingsGeoJSON:
         assert "name_vi" in props
         assert "name_en" in props
         assert "type" in props
+        assert "entrance_node_id" in props
+
+    def test_includes_entrance_node_id(self, client: TestClient, small_campus):
+        resp = client.get("/api/v1/buildings/geojson")
+        data = resp.json()
+        node_ids = [f["properties"]["entrance_node_id"] for f in data["features"]]
+        assert all(nid is not None for nid in node_ids)
 
     def test_excludes_buildings_without_coords(self, client: TestClient, session):
         """Buildings without coordinate_lat/lon should be excluded."""

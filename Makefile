@@ -3,7 +3,8 @@ DEV_COMPOSE := docker compose -f infra/compose/docker-compose.dev.yml -p hustnav
 
 .PHONY: help setup backend-test backend-run web-install web-build web-test check \
         db-up db-down db-reset db-migrate db-downgrade seed-ingest graph-generate graph-validate dataset-build phase-a phase-a-test \
-        map-validate-source map-import-custom map-import-hustmap map-build map-package map-publish map-rollback directus-up directus-down
+        map-validate-source map-import-custom map-import-hustmap map-build map-package map-publish map-rollback directus-up directus-down \
+        floor-placeholders floor-assets-qa kiosk-sqlite kiosk-package map-sync-assets map-extract-basemap
 
 help:
 	@echo "Targets:"
@@ -35,9 +36,14 @@ help:
 	@echo "  map-import-hustmap   - import hustmap snapshot (SNAPSHOT=path-or-latest)"
 	@echo "  map-build            - full pipeline: import -> graph -> validate -> export (VERSION=tag)"
 	@echo "  map-package          - package map assets into PMTiles (VERSION=tag)"
+	@echo "  map-sync-assets      - fetch self-hosted Protomaps fonts/sprites into web-app/public"
 	@echo "  map-publish          - publish dataset version as current (VERSION=tag)"
 	@echo "  map-rollback         - rollback current to last-known-good"
 	@echo "  map-extract-basemap  - extract Protomaps basemap for HUST region"
+	@echo "  floor-placeholders   - generate placeholder floor assets + backfill metadata"
+	@echo "  floor-assets-qa      - validate floor asset metadata/files in dataset (DATASET=path)"
+	@echo "  kiosk-sqlite         - export kiosk sqlite (OUTPUT=path)"
+	@echo "  kiosk-package        - build kiosk package zip for dataset version (VERSION=tag)"
 
 setup:
 	@if [ ! -d .venv ]; then uv venv .venv; fi
@@ -142,8 +148,12 @@ map-build: db-migrate
 	fi; \
 	$(MAKE) graph-generate; \
 	$(MAKE) graph-validate; \
+	$(MAKE) floor-placeholders; \
+	$(MAKE) map-sync-assets; \
 	$(MAKE) map-package VERSION=$(VERSION) MAP_OUTPUT_DIR=$(MAP_OUTPUT_DIR); \
 	$(MAKE) dataset-build VERSION=$(VERSION) SOURCE_PROVIDER=$$SOURCE_PROVIDER SOURCE_VERSION=$$SOURCE_VERSION ARTIFACTS_FILE=$(ARTIFACTS_FILE); \
+	$(MAKE) kiosk-package VERSION=$(VERSION); \
+	$(MAKE) floor-assets-qa DATASET=data/datasets/$(VERSION); \
 	echo "Map build complete: $(VERSION)"
 
 map-export-bundle:
@@ -155,11 +165,26 @@ map-export-bundle:
 map-package:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/package_map_assets.py --version $(VERSION) --output $(MAP_OUTPUT_DIR)
 
+map-sync-assets:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/fetch_protomaps_assets.py
+
 map-publish:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/publish_dataset.py data/datasets/$(VERSION)
 
 map-rollback:
 	PYTHONPATH=. uv run --python $(PYTHON) python scripts/publish_dataset.py --rollback
+
+floor-placeholders:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/generate_floor_placeholders.py
+
+floor-assets-qa:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/qa_floor_assets.py --dataset $(DATASET)
+
+kiosk-sqlite:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/export_kiosk_sqlite.py --output $(OUTPUT)
+
+kiosk-package:
+	PYTHONPATH=. uv run --python $(PYTHON) python scripts/build_kiosk_package.py --version $(VERSION)
 
 # ---------- Basemap ----------
 # HUST campus bbox with ~5km padding for context

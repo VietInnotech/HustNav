@@ -38,6 +38,7 @@ LKG_LINK = DATASETS_BASE / "last-known-good"
 
 REQUIRED_FILES = [
     "manifest.json",
+    "package.zip",
     "entities/buildings.json",
     "entities/floors.json",
     "entities/rooms.json",
@@ -110,6 +111,8 @@ def validate_candidate(version_dir: Path) -> dict:
     for key in ("version", "checksum", "created_at", "counts"):
         if key not in manifest:
             errors.append(f"Manifest missing key: {key}")
+    if "kiosk_package" not in manifest:
+        errors.append("Manifest missing key: kiosk_package")
     if errors:
         raise PublishValidationError(
             "Manifest validation failed:\n  " + "\n  ".join(errors)
@@ -131,6 +134,20 @@ def validate_candidate(version_dir: Path) -> dict:
         errors.append("Zero buildings — empty dataset")
     if counts.get("nodes", 0) == 0:
         errors.append("Zero nodes — no navigation graph")
+
+    # 7. Package checksum parity
+    package_path = version_dir / "package.zip"
+    package_meta = manifest.get("kiosk_package", {}) if isinstance(manifest, dict) else {}
+    expected_package_checksum = package_meta.get("checksum")
+    if not expected_package_checksum:
+        errors.append("kiosk_package.checksum missing")
+    else:
+        package_actual = hashlib.sha256(package_path.read_bytes()).hexdigest()
+        if package_actual != expected_package_checksum:
+            errors.append(
+                "package.zip checksum mismatch "
+                f"(manifest {expected_package_checksum[:16]}…, computed {package_actual[:16]}…)"
+            )
     if errors:
         raise PublishValidationError("Content checks failed:\n  " + "\n  ".join(errors))
 

@@ -26,8 +26,17 @@ import {
 } from "../map";
 
 interface MapViewProps {
+  lang?: "vi" | "en";
   route: RouteResponse | null;
   selectedCoord: { lon: number; lat: number } | null;
+  floorOverlay?: {
+    level: number;
+    url: string;
+    minLon: number;
+    minLat: number;
+    maxLon: number;
+    maxLat: number;
+  } | null;
   buildingsGeoJSON?: GeoJSONFeatureCollection | null;
   facilitiesGeoJSON?: GeoJSONFeatureCollection | null;
   onMapClick?: (lngLat: { lng: number; lat: number }) => void;
@@ -41,8 +50,10 @@ interface MapViewProps {
 registerPMTilesProtocol();
 
 export function MapView({
+  lang = "vi",
   route,
   selectedCoord,
+  floorOverlay,
   buildingsGeoJSON,
   facilitiesGeoJSON,
   onMapClick,
@@ -60,7 +71,7 @@ export function MapView({
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: buildMapStyle("en"),
+      style: buildMapStyle(lang),
       center: HUST_CENTER,
       zoom: DEFAULT_ZOOM,
       maxZoom: MAX_ZOOM,
@@ -409,6 +420,88 @@ export function MapView({
       map.on("load", handler);
     }
   }, [route, drawRoute]);
+
+  const FLOOR_LAYER_ID = "floor-overlay-raster";
+
+  const clearFloorOverlay = useCallback((map: maplibregl.Map) => {
+    if (map.getLayer(FLOOR_LAYER_ID)) map.removeLayer(FLOOR_LAYER_ID);
+    if (map.getSource(SOURCE.FLOOR)) map.removeSource(SOURCE.FLOOR);
+  }, []);
+
+  const drawFloorOverlay = useCallback(
+    (
+      map: maplibregl.Map,
+      overlay: {
+        url: string;
+        minLon: number;
+        minLat: number;
+        maxLon: number;
+        maxLat: number;
+      },
+    ) => {
+      clearFloorOverlay(map);
+      map.addSource(SOURCE.FLOOR, {
+        type: "image",
+        url: overlay.url,
+        coordinates: [
+          [overlay.minLon, overlay.maxLat],
+          [overlay.maxLon, overlay.maxLat],
+          [overlay.maxLon, overlay.minLat],
+          [overlay.minLon, overlay.minLat],
+        ],
+      });
+      map.addLayer({
+        id: FLOOR_LAYER_ID,
+        type: "raster",
+        source: SOURCE.FLOOR,
+        paint: {
+          "raster-opacity": 0.65,
+          "raster-fade-duration": 0,
+        },
+      });
+    },
+    [clearFloorOverlay],
+  );
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const handler = () => {
+      if (floorOverlay) {
+        drawFloorOverlay(map, floorOverlay);
+      } else {
+        clearFloorOverlay(map);
+      }
+    };
+
+    if (map.isStyleLoaded()) {
+      handler();
+    } else {
+      map.on("load", handler);
+    }
+  }, [clearFloorOverlay, drawFloorOverlay, floorOverlay]);
+
+  // Rebuild style when language changes so basemap labels switch with i18n.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    map.once("style.load", () => {
+      updateDataLayers(map, buildingsGeoJSON, facilitiesGeoJSON);
+      if (route) drawRoute(map, route);
+      if (floorOverlay) drawFloorOverlay(map, floorOverlay);
+    });
+    map.setStyle(buildMapStyle(lang));
+  }, [
+    lang,
+    buildingsGeoJSON,
+    facilitiesGeoJSON,
+    route,
+    floorOverlay,
+    updateDataLayers,
+    drawRoute,
+    drawFloorOverlay,
+  ]);
 
   // Show selected coordinate marker
   useEffect(() => {

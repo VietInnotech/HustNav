@@ -7,6 +7,7 @@
 
 import { useCallback } from "react";
 import type { FloorSummary } from "../api";
+import { useI18n } from "../i18n";
 
 interface FloorSelectorProps {
   /** Available floors for the building, sorted by level. */
@@ -22,6 +23,7 @@ export function FloorSelector({
   activeFloor,
   onFloorChange,
 }: FloorSelectorProps) {
+  const { t } = useI18n();
   const handleClick = useCallback(
     (floor: FloorSummary) => {
       onFloorChange(floor.id, floor.level);
@@ -33,7 +35,7 @@ export function FloorSelector({
 
   return (
     <div className="floor-selector">
-      <span className="floor-selector-label">Floor</span>
+      <span className="floor-selector-label">{t("route.floor")}</span>
       <div className="floor-selector-buttons">
         {floors
           .slice()
@@ -43,7 +45,7 @@ export function FloorSelector({
               key={floor.id}
               className={`floor-btn ${activeFloor === floor.level ? "active" : ""}`}
               onClick={() => handleClick(floor)}
-              aria-label={`Floor ${floor.level}`}
+              aria-label={`${t("route.floor")} ${floor.level}`}
               aria-pressed={activeFloor === floor.level}
             >
               {floor.level}

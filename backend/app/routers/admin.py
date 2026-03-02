@@ -204,6 +204,16 @@ def trigger_dataset_build(
             source_provider=params.source_provider,
             source_version=params.source_version,
         )
+        try:
+            from scripts.build_kiosk_package import build_package
+
+            build_package(version)
+        except Exception as pkg_exc:  # pragma: no cover - best effort in endpoint
+            log.warning(
+                "Kiosk package build skipped/failed for %s: %s",
+                version,
+                pkg_exc,
+            )
         # Read manifest for counts
         manifest_path = Path(out_dir) / "manifest.json"
         counts: dict[str, int] = {}

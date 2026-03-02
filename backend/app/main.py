@@ -15,8 +15,11 @@ from collections.abc import Iterable
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.env import load_project_env
 from backend.app.middleware import CacheHeaderMiddleware, RateLimitMiddleware
-from backend.app.routers import admin, health, public
+from backend.app.routers import admin, health, public, sync
+
+load_project_env()
 
 
 def _normalize_origins(raw: str | None) -> list[str]:
@@ -82,9 +85,10 @@ def create_app(
     # Public read-only API is included in all modes (Invariant 7).
     app.include_router(public.router)
 
-    # Include admin routes only when NOT explicitly public (Invariant 6/7).
+    # Include private admin/sync routes only when NOT explicitly public.
     if mode != "public":
         app.include_router(admin.router)
+        app.include_router(sync.router)
 
     return app
 

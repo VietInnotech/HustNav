@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from backend.app.models.building import Building
 from backend.app.models.facility import Facility
 from backend.app.models.floor import Floor
+from backend.app.models.node import GraphType, Node
 from backend.app.models.room import Room
 
 # Maximum results returned per search
@@ -31,11 +32,14 @@ class SearchHit:
 
     entity_type: str  # "building" | "room" | "facility"
     entity_id: int
+    building_id: int | None
     label: str
     label_secondary: str | None
     building_name: str | None
     floor_level: int | None
     node_id: int | None
+    routable: bool
+    routing_reason: str | None
     score: float
 
 
@@ -86,6 +90,20 @@ def search(
 
     hits: list[SearchHit] = []
 
+    # Map building -> entrance node for routable building destinations.
+    building_entrance_nodes: dict[int, int] = {}
+    entrance_rows = session.execute(
+        select(Node.id, Node.building_id)
+        .where(Node.graph_type == GraphType.ENTRANCE)
+        .order_by(Node.id)
+    ).all()
+    for node_id, building_id in entrance_rows:
+        if building_id is None:
+            continue
+        # Keep smallest node id as stable preferred entrance.
+        if building_id not in building_entrance_nodes:
+            building_entrance_nodes[building_id] = node_id
+
     # ── Search buildings ────────────────────────────────────────
     bldg_stmt = select(Building).where(
         or_(
@@ -103,11 +121,16 @@ def search(
                 SearchHit(
                     entity_type="building",
                     entity_id=b.id,
+                    building_id=b.id,
                     label=b.display_name or b.name_vi or b.name,
                     label_secondary=b.name_en,
                     building_name=b.name,
                     floor_level=None,
-                    node_id=None,
+                    node_id=building_entrance_nodes.get(b.id),
+                    routable=b.id in building_entrance_nodes,
+                    routing_reason=None
+                    if b.id in building_entrance_nodes
+                    else "Building has no entrance node",
                     score=score,
                 )
             )
@@ -136,11 +159,16 @@ def search(
                 SearchHit(
                     entity_type="room",
                     entity_id=r.id,
+                    building_id=r.building_id,
                     label=r.display_name or r.name_vi or r.room_code or f"Room {r.id}",
                     label_secondary=r.name_en,
                     building_name=bname,
                     floor_level=flevel,
                     node_id=r.node_id,
+                    routable=r.node_id is not None,
+                    routing_reason=None
+                    if r.node_id is not None
+                    else "Room is not linked to a graph node",
                     score=score,
                 )
             )
@@ -161,11 +189,16 @@ def search(
                 SearchHit(
                     entity_type="facility",
                     entity_id=f.id,
+                    building_id=None,
                     label=f.display_name or f.label_vi or f.type,
                     label_secondary=f.label_en,
                     building_name=None,
                     floor_level=None,
                     node_id=f.node_id,
+                    routable=f.node_id is not None,
+                    routing_reason=None
+                    if f.node_id is not None
+                    else "Facility is not linked to a graph node",
                     score=score,
                 )
             )
